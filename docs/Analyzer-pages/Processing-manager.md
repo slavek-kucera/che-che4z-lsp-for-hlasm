@@ -1,65 +1,30 @@
 # Processing manager
 
-The processing manager is a major component in the processing of a HLASM source file. It decides which stream of statements is to be processed and how statements are to be processed. It contains components responsible for instruction interpretation as well as instruction format validation.
-
-The nature of HLASM source interpretation requires that various parsers and code generators interlace to implement semantics of all instructions. The processing manager performs this by maintaining 2 sets of active generators (“providers”) and consumers (parsers, “processors”) and executing them on demand, in an interleaved manner.
+The processing manager coordinates statement sources and the processors that consume them. It owns the statement-provider and statement-processor stacks and advances them as analysis proceeds.
 
 <img src="img/processing_manager_arch.svg" alt="Architecture of the processing manager" />
 
-## Overview
+## Components
 
-The following objects passed by the analyzer serve as an input for the processing manager:
+The analyzer supplies the manager with an open-code statement provider, an `analyzing_context`, the processing kind and dependency name, a parse-library provider, a statement-fields parser, and diagnostic and output handlers. The manager also registers statement analyzers. The default LSP analyzer collects semantic information; debugger analysis registers an analyzer that observes statements and controls stepping.
 
--   *Parser* which provides statements from the processed file. Further on in this chapter, we will refer to the parser as the *opencode statement provider*.
+- **[[Statement providers]]** produce statements from open code, COPY members, and macro definitions. Providers are consulted in priority order: macro, COPY, then open code.
+- **[[Statement processors]]** consume those statements. The manager can push and remove processors as processing enters or exits ordinary code, a macro or COPY definition, or lookahead.
+- **[[Instruction processors]]** are contained by the ordinary processor and handle conditional-assembly, macro, assembler, and machine instructions.
+- **[[Instruction format validation|Instruction format validators]]** check machine and assembler instruction operands. Conditional-assembly operands are checked during interpretation.
 
--   *HLASM context tables* that hold the current state of the parsed code.
+## Main loop
 
--   *Library data* defining the initial state of the manager (whether the file is a copy member, macro definition, etc. For more information, see [[#Initial State of Manager]] below.)
+`processing_manager::co_step` selects the top statement processor and the next available provider. It gets a statement, updates processing metrics, and calls the registered statement analyzers before handing the statement to the processor. An analyzer, such as the debugger, can suspend processing. The coroutine yields between statements so asynchronous work can proceed.
 
--   *Name* of the processed file.
+When a processor finishes, or its terminal condition is met by an exhausted provider, the manager ends and removes that processor. Provider priority allows a nested macro or COPY stream to take precedence over open code. Attribute lookahead has a special provider-selection path that searches COPY and open-code streams.
 
--   *Parse library provider* to solve source file dependencies.
+## Initial state
 
--   *Statement fields parser* for parsing yet unresolved statement fields.
+The initial state depends on the processing kind:
 
--   *Processing tracer* for tracing processed statements (see [[macro tracer]]).
+- **ORDINARY**: adds the macro statement provider and starts the ordinary processor. The common COPY and open-code providers are also added.
+- **COPY**: starts a COPY-definition processor, then adds the common COPY and open-code providers.
+- **MACRO**: starts a macro-definition processor, then adds the common COPY and open-code providers.
 
-## Composition
-
-As the processing of the HLASM source file is rather complicated, we define a complex set of abstraction objects over the complicated assembling of HLASM language:
-
-- **[[Statement providers]]**
-A statement provider is able to produce `statement` structures. Its functionality is to provide statements from its various statement sources (e.g. a source file for the opencode provider, a macro/copy definition for the macro/copy provider).
-
-- **[[Statement processors]]**
-A statement processor is an object that takes statement structures from a provider. Then, it performs a specific action with the acquired statement; namely, stores it into a macro/copy definition (*macro/copy processor*), looks for a sequence symbol (*lookahead processor*), or performs a contained instruction (*opencode processor*).
-
-- **[[Instruction processors]]**
-Instruction processors help opencode statement processor in performing actions with the instructions contained in a statement. Each one of four instruction processors (Macro, Assembler, Machine and Conditional Assembly IP) processes separate sub-set of a broad set of HLASM instructions.
-
-- **[[Instruction format validation|Instruction format validators]]**
-Instruction format validators are used by instruction processors. As an input, they take operands of an instruction and validate their correctness.
-
-The processing manager encapsulates above mentioned objects and determines which processor/provider is used next.
-
-## Main Loop of Manager
-
-The processing manager contains an array of active statement processors and an array of active statement providers. It is in the control of which processor–provider pair currently operates.
-
-The main processing loop works with the currently operating processor and provider. In the loop body, the statement provider provides the next statement for the statement processor, which processes it accordingly. The loop breaks when all processors finish working and none of them is active.
-
-When the provider ends its statement stream or the processor finishes its work, it is replaced with another. The following rules apply:
-
-1.  When a processor finishes its work, the next processor is selected from the array.
-
-2.  When a provider finishes — before the next provider is selected from the array — the manager checks whether it triggers the termination of the current processor as well (see *terminal condition* in the table at the end of [[statement processors]]). If true, perform rule 1, otherwise the current processor stays active.
-
-## Initial State of Manager
-
-During initialization, the manager sets various statement providers and processors as a default. This is very important as it determines the way how the source is processed. The manager determines this from *library data* passed by the analyzer.
-
-Library data contains a file name and an enumeration indicating the kind of the file that is being parsed — the *processing kind*.
-
-The *ordinary* processing kind states that the file being processed is the main source file (in HLASM called opencode). It is the first file to be processed. With this information, the manager initializes all statement providers and *only* the opencode processor. This initial state is applied when the analyzer has owner semantics.
-
-The *copy* and *macro* processing kinds state that the manager processes source code that contains copy or macro definition respectively. Hence, *only* a copy definition processor or a macro definition processor is initialized. Also, all statement providers but the macro statement provider are initialized, as no macros are visited or needed as a statement source when processing new source code. The library data is passed when the analyzer has reference semantics.
+Macro and COPY providers are available for nested dependencies during those processing modes. Additional processors, including lookahead, are pushed when statement processing requires them. The current definitions are in `parser_library/src/processing/processing_manager.cpp` and the statement processor/provider classes it constructs.

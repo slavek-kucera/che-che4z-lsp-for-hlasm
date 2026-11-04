@@ -22,4 +22,4 @@ The VS Code extension starts the appropriate server binary, configures the langu
 
 ## Parser library API
 
-The parser library API is C++ rather than a one-to-one mirror of LSP/DAP. The workspace manager exposes operations and observers for document synchronization, workspace changes, language features, diagnostics, and debugging. Client/server protocol handlers translate messages to these API calls.
+The parser library exposes C++ operations and observers for document synchronization, workspace changes, language features, diagnostics, configuration, external files, and debugging. Client/server protocol handlers translate protocol messages to these API calls.

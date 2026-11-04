@@ -35,8 +35,8 @@ In logical expressions, some symbols can be either expression operators or ordin
         AND    EQU   1
                AIF   (NOT AND AND AND).LAB   <- EVALUATES TO (!1 & 1)
 
-- `ca_expr_policies`  
-Static classes that provide useful information about each built-in function (e.g. return type, number of parameters) and operators. The classes are divided into arithmetic, logical and character because some operators have different meanings in different types of expressions (like logical and arithmetic `AND`).
+- `ca_arithmetic_policy`, `ca_binary_policy`, and `ca_character_policy`
+These policy classes provide operator precedence, supported functions, operand types, and function parameter information for arithmetic, logical, and character expressions. Some operators, such as `AND`, have behavior that depends on the expression type.
 
 - `ebcdic_encoding`  
 This class defines a custom EBCDIC literal and provides helper functions for conversion between EBCDIC and ASCII. EBCDIC is a character encoding used on IBM mainframes. It has a different layout to ASCII.  
@@ -51,7 +51,7 @@ It contains an algorithm that creates an expression tree from its list of expres
 When an expression was resolved once, it can be properly evaluated.  
 During the evaluation, variable and ordinary symbols are substituted for their values. To determine which values to substitute, the `evaluate` method is given *evaluation context*. This consists of objects that are required for correct evaluation: *HLASM context* for symbol values, *attribute provider* for values of symbol attributes that are not yet defined and *library provider* for evaluation of some types of symbol attributes.
 
-Lookahead is triggered in conditional assembly expressions when an evaluation visits a yet undefined ordinary symbol. As this might be a rather demanding operation, the `ca_expression` class contains the method `get_undefined_attributed_symbols`. It looks for all the undefined symbol references in the expression and collects them in a common collection. Then, the lookahead can be triggered to look for all references in the collection. Hence, it is triggered once per expression rather than any time an undefined symbol reference is found.
+Before processing certain statements, a statement provider scans labels, operand concatenations, and CA operands for undefined symbols that need attribute lookahead. It collects and deduplicates the references, then starts lookahead for that set. This lets the analyzer search subsequent source for the needed definitions before interpreting the statement.
 
 ## Machine expressions
 
@@ -61,13 +61,15 @@ We use a standard infix tree representation of expressions. There is an interfac
 
 -   `mach_expr_constant` represents a number.
 
+-   `mach_expr_literal` represents a literal data definition, such as `=C'ABC'`.
+
 -   `mach_expr_symbol` represents an ordinary symbol.
 
--   `mach_expr_data_attr` represents an attribute of a symbol (e.g. `L'SYM` is length of symbol `SYM`)
+-   `mach_expr_data_attr` and `mach_expr_data_attr_literal` represent attributes of symbols and literals (e.g. `L'SYM` is the length attribute of symbol `SYM`).
 
 -   `mach_expr_location_counter` represents a location counter represented by an asterisk in expressions.
 
--   `mach_expr_self_def` represents a self defining term (e.g. `X'1F'`)
+-   Self-defining terms such as `X'1F'` are converted to numeric values during parsing and represented by `mach_expr_constant`.
 
 The following example shows a representation for one specific expression.
 

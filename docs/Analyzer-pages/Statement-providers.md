@@ -37,9 +37,9 @@ In HLASM language, it is difficult to parse statements into one common structure
 
 These providers are activated when a COPY instruction copies a file into the source code or when a macro is visited, respectively. They provide a sequence of statements to an arbitrary processor until all statements from the copy or macro definition are provided. After that, if there is no nested invocation, a provider with a lower priority is selected.
 
-To avoid infinite macro recursion, the HLASM language itself has a restriction for the level of nested macro invocation depending on the complexity of nested macros. We set the limit to 100 as it suffices in all tested code.
+The analyzer enforces a scope-stack limit of 100 during macro expansion and reports an error when that limit is exceeded.
 
-For COPY members, recursion is forbidden.
+The analyzer detects a COPY member that is already active in the current COPY nest and reports recursive COPY processing.
 
 ## Opencode Provider
 

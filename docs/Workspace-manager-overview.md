@@ -28,11 +28,11 @@ Local libraries are read from storage. Non-local files and directory listings ca
 
 The analyzer owns or references HLASM context according to the analysis options and produces diagnostics, semantic tokens, and processing metrics. Workspace results retain information needed by language feature queries, including definitions, references, hover, completion, document symbols, folding ranges, branch information, and generated outputs.
 
-Diagnostics are accumulated in `diagnosable_ctx` during analysis. Workspace and workspace-manager APIs expose diagnostics to the language server; the implementation is not a tree of `diagnosable` objects collected by a root `collect_diags()` call. Configuration diagnostics are also managed as workspace configuration changes.
+Diagnostics are accumulated in `diagnosable_ctx` during analysis. Workspace and workspace-manager APIs expose analysis and configuration diagnostics to the language server.
 
 ## File and processor implementation
 
-The implementation details behind a workspace’s processor files are private workspace components (`processor_file_components`), not a public `processor_file` class derived from `file` and `processor`. The `file` interface abstracts file location, text, edit state, version, and freshness. See `parser_library/src/workspaces/workspace.h` and `file.h` for the current internal boundary.
+Per-file processing state is held by the private workspace component `processor_file_components`. The `file` interface abstracts file location, text, edit state, version, and freshness. See `parser_library/src/workspaces/workspace.h` and `file.h` for these internal boundaries.
 
 ## Debugging
 

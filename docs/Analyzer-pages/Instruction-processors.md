@@ -10,16 +10,19 @@ There are four specialized instruction processors:
 
 | **IP**                   |                         **Processed instructions**|
 |:-------------------------|--------------------------------------------------:|
-| **Assembler**            |  \*SECT, COM, LOCTR, EQU, DC, DS, COPY, EXTRN, ORG|
-| **Machine**              |               *Instruction format validation only*|
+| **Assembler**            |  CSECT, DSECT, LOCTR, EQU, DC, DS, COPY, EXTRN, ORG|
+| **Machine**              |               Machine instructions and mnemonic codes|
 | **Macro**                |                                              *ANY*|
 | **Conditional Assembly** |    SET\*, GBL\*, ANOP, ACTR, AGO, AIF, MACRO, MEND|
 
 - **Macro IP**  
 Looks for a macro definition in HLASM context tables and calls it.
 
-- **Assembler and Machine IP**  
-Processes assembler and machine instructions to retain consistency in HLASM context tables.
+- **Assembler IP**
+Processes assembler instructions and updates ordinary-assembly state, including symbols, sections, and location counters.
+
+- **Machine IP**
+Checks machine-instruction operands, resolves or postpones symbol-dependent checks, records instruction labels, and reserves instruction storage in the location counter.
 
 - **Conditional Assembly IP**  
 Executes conditional assembly instructions.

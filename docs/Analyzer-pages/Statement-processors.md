@@ -27,7 +27,7 @@ However, some statements in the macro and copy definitions forbid aliasing and t
 
 ## Lookahead Processor
 
-The lookahead processor is activated when a currently processed conditional assembly statement requires a value of an undefined ordinary or sequence symbol. It looks through the succeeding statements and finishes when the target symbol is found or when all statement providers finish. Then the processing continues from where the lookahead started.
+The lookahead processor is activated when processing requires an unresolved ordinary-symbol attribute or a sequence symbol. It looks through succeeding statements and finishes when the requested information is found or the relevant providers finish. Processing then resumes from the saved source position.
 
 ## Opencode Processor
 
@@ -39,7 +39,7 @@ The functionality of the opencode processor (`ordinary_processor` class) can be 
 
 3.  It performs instruction by updating HLASM context tables with the help of *instruction processors*.
 
-4.  It is passed *processing tracer* by the manager. Each time a statement is processed by the opencode processor, it triggers the processing tracer. The tracer serves as a listener pattern used by the *[[macro tracer]]*.
+Before handing a statement to its processor, the processing manager notifies registered statement analyzers. The default LSP analyzer collects semantic information; the debugger implements this interface to observe statements and control stepping. See [[macro tracer]].
 
 In the table below, we can see that there is no field that starts the opencode processor. That is because this processor is set as a default by the manager. Additionally, the copy processor does not finish itself during its work as it can only be finished by its *terminal condition*.
 

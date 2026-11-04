@@ -40,4 +40,4 @@ Example using local folders:
 }
 ```
 
-`alwaysRecognize` in `pgm_conf.json` is deprecated. Program and processor-group files are recognized from their configuration; use file extensions and the current extension language-detection settings for other files. The schemas in the extension package are the definitive reference for configuration properties.
+`alwaysRecognize` in `pgm_conf.json` is deprecated. For extensionless plaintext files, program patterns and local library paths can drive client-side recognition; content-based detection is opt-in through `hlasm.useAutodetection` and defaults to `false`. Files with recognized extensions use the extension's language associations. The schemas in the extension package are the definitive reference for configuration properties.
