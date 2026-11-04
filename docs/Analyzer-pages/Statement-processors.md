@@ -1,53 +1,45 @@
 # Statement processors
 
-The motivation for distinguishing different statement processors is the complexity of HLASM language. There are many cases when the same statements require different processing under different circumstances (e.g. a COPY instruction in a macro is handled differently to in opencode, or lookahead mode can accept statements that would fail when processed by ordinary processing).
+HLASM statements can have different meanings in different contexts. For example, `COPY` is processed differently inside a macro than in open code, and lookahead may accept statements that ordinary processing would reject. The `processing_manager` switches among statement processors as analysis enters or leaves these contexts.
 
-During processing, statement processing kinds can be nested. Hence, statement processors are dynamically assigned to the manager when needed and removed from it when they finish. This happens when the processor encounters a specific statement (e.g. a statement with a special instruction or previously undefined sequence symbol; see the table at the end of this page for further information). For this purpose, they use the *processing state listener* interface (implemented by the processing manager), which tells the manager to change the current processor.
+Processors use the `processing_state_listener` interface to ask the manager to change the active processor. It pushes a processor when processing enters a context and removes it when that work finishes.
 
-## Statement Structure
+## Statement structure
 
-A statement consists of *statement fields* — *label field*, *instruction field*, *operands field*, and *remark field*. It is used by statement processors and produced by statement providers.
+A `hlasm_statement` contains label, instruction, operand, and remark fields. `deferred_statement` stores the operand text as a string when its instruction format is not yet known. `resolved_statement` stores the parsed operands once the format is known.
 
-The abstract class *HLASM statement* is the ancestor for all statement related classes. Then, there are the abstract classes *deferred statement* and *resolved statement*. Deferred statement has its operand field stored in unresolved — deferred — format (in code stored as string). This statement is created when the actual instruction is not yet known before the statement is created (see the example below). Resolved statements are complementary to the deferred statements as their instruction and operand format are known before the statement is created.
+For example, the instruction field in the macro body below is a parameter, so its operand format cannot be determined while the definition is collected:
 
-    *VALUE OF INSTRUCTION IN DEFERRED STATEMENT IS PARAMETER OF MACRO MAC
+```hlasm
          MACRO
          MAC      &INSTR
-         &INSTR   3(2,0),13      <- deferred statement
+         &INSTR   3(2,0),13
          MEND
+```
 
+## COPY and macro definition processors
 
-## Copy and Macro Definition Processors
+`copy_processor` and `macrodef_processor` collect statements and store COPY or macro definitions in the HLASM context. Definitions mainly contain deferred statements because variable symbols are unresolved and instruction aliasing can leave the instruction format unknown. The format is determined when the definition is later provided for processing.
 
-Both of these statement processors handle statement collecting, forming definition structure and storing it into HLASM context tables. They come into effect when a COPY instruction or macro definition is encountered in the source code.
+Some statements, such as conditional-assembly instructions, have a known format while a definition is collected. In those cases, the provider reparses the statement using the required format.
 
-The statements collected inside copy or macro definitions are mainly deferred statements. That is because variable symbols can not be resolved inside the definition, and because HLASM allows instruction aliasing (renaming instructions). Therefore, during the processing of a definition, as the instruction field is parsed, the format of its operands is unknown. It is fully deduced when the definition is handed over to the provider and processed by the opencode processor.
+## Lookahead processor
 
-However, some statements in the macro and copy definitions forbid aliasing and the operand format can be deduced immediately (e.g. conditional assembly instructions in macro definition). This leads to the processors necessity to ask the provider to retrieve the statement with the correct format – which is determined based on the instruction being provided.
+`lookahead_processor` searches subsequent statements when processing needs an unresolved ordinary-symbol attribute or sequence symbol. It stops when the requested information is found or the relevant providers are exhausted, then resumes from the saved source position.
 
-## Lookahead Processor
+## Open-code processor
 
-The lookahead processor is activated when processing requires an unresolved ordinary-symbol attribute or a sequence symbol. It looks through succeeding statements and finishes when the requested information is found or the relevant providers finish. Processing then resumes from the saved source position.
+`ordinary_processor` handles open-code statements. It resolves model statements after variable substitution, checks statements for validity, and dispatches instructions to the appropriate instruction processor.
 
-## Opencode Processor
+Before processing each statement, the manager notifies registered `statement_analyzer` implementations. The default `lsp_analyzer` collects semantic information; the debugger implements the same interface to observe statements and control stepping. See [[Macro tracer]].
 
-The functionality of the opencode processor (`ordinary_processor` class) can be described as follows:
+The manager starts `ordinary_processor` when processing open code. The table summarizes how the active processor responds to key instructions and an unresolved symbol:
 
-1.  If a model statement is encountered, it substitutes the variable symbols and resolves the statement.
+| Processor | `END` | `COPY` | `MACRO` | `MEND` | Unresolved symbol |
+| --- | --- | --- | --- | --- | --- |
+| Open code | Finish | Start COPY | Start macro | Continue | Start lookahead |
+| COPY definition | Continue | Continue | Continue | Continue | Continue |
+| Macro definition | Continue | Start COPY | Continue | Finish | Continue |
+| Lookahead | Finish | Start COPY | Continue | Continue | Continue |
 
-2.  It checks the statement for validity.
-
-3.  It performs instruction by updating HLASM context tables with the help of *instruction processors*.
-
-Before handing a statement to its processor, the processing manager notifies registered statement analyzers. The default LSP analyzer collects semantic information; the debugger implements this interface to observe statements and control stepping. See [[macro tracer]].
-
-In the table below, we can see that there is no field that starts the opencode processor. That is because this processor is set as a default by the manager. Additionally, the copy processor does not finish itself during its work as it can only be finished by its *terminal condition*.
-
-A terminal condition can be triggered by a finishing provider. It indicates that the processor needs to finish its work when a specific provider exhausted its statement stream.
-
-| **Processor** | END instruction  | COPY instruction    | MACRO instruction    | MEND instruction    | undefined symbol |
-|:--------------|:---:|:---:|:---:|:---:|:---:|
-| **Opencode**  | finish | start Copy | start Macro | continue | start Lookahead |
-| **Copy**      | continue | continue | continue | continue | continue |
-| **Macro**     | continue | start Copy | continue | finish | continue |
-| **Lookahead** | finish | start Copy | continue | continue | continue |
+A processor's `terminal_condition` determines whether an exhausted provider also ends that processor. For example, `copy_processor` does not finish itself; its terminal condition ends it when the relevant provider is exhausted.
