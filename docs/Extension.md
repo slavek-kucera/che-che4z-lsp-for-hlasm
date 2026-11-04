@@ -1,11 +1,12 @@
+# Extension
+
 The frontend of the project is implemented as an extension to a modern IDE instead of creating a completely new GUI. This approach has the advantage of providing a familiar environment and workflow that the developers are used to.
 
 There are several IDEs that currently (natively) support LSP, such as *Eclipse Che* and *Eclipse IDE*, *vim8*, *Visual Studio* and *Visual Studio Code* and many more. Others, for example *IntelliJ*, have plugins which add the support for LSP.
 
 Our IDE choice is *Visual Studio Code*, due to its popularity and lightweight design. Conveniently, *Theia*, a web-based IDE, supports VSCode extensions, therefore our plugin works with *Theia* as well.
 
-Standard LSP Extension
-----------------------
+## Standard LSP Extension
 
 The core of the extension is an activation event which starts the plugin for VSCode.
 
@@ -13,13 +14,11 @@ Upon activation, the *Language Client* and *[[Language server]]* are started as
 
 To be independent of pipes, we have added an option to use TCP, which assigns a random free port for TCP communication.
 
-DAP Extension
--------------
+## DAP Extension
 
-The [*Macro Tracer*](https://github.com/eclipse-che4z/che-che4z-lsp-for-hlasm/wiki/Macro-tracer)  is implemented using DAP, which is also supported out-of-the-box by VSCode. Similarly to LSP TCP support, we dynamically assign a random free port for DAP communication during  activation.
+The [*Macro Tracer*](https://github.com/eclipse-che4z/che-che4z-lsp-for-hlasm/wiki/Macro-tracer) is implemented using DAP, which VS Code supports. DAP sessions are routed through the language server and handled by separate session workers. Native server transport can use standard I/O or TCP; WebAssembly uses its web transport.
 
-Additional Implemented Features
--------------------------------
+## Additional Implemented Features
 
 To simplify the work with HLASM in modern editors, several features are added to the extension. These additions are specific to Visual Studio Code (and Theia) and are not a part of the LSP specification.
 
@@ -30,24 +29,18 @@ The usual workflow with the extension begins with downloading HLASM source code 
 To cope with this problem, there are several mechanisms that help the user to recognize the file as HLASM automatically:
 
 - **Macro Detection**  
-Each file starting with the line *MACRO* (with an arbitrary amount of whitespace before and after) is recognized as HLASM.
+A plaintext file without an extension whose first line matches the macro-definition pattern is recognized as HLASM.
 
 - **Configuration Files Detection**  
 Every file either defined as a program or as a part of a processor group is recognized as HLASM.
 
 - **Wildcards**  
-The configuration file *pgm\_conf.json* contains the field *alwaysRecognize*, which consists of user-defined wildcards. Every file that satisfies at least one of these wildcards is recognized as HLASM.
+Program patterns in `pgm_conf.json` associate open-code files with processor groups. The `alwaysRecognize` setting is deprecated.
 
 - **Automatic Language Detection**  
     Whenever a user opens a file, its contents are scanned line by line. If the file has a sufficient ratio of HLASM lines to all lines, it is considered to be HLASM.
 
-    The HLASM line recognition is mostly based on a pre-defined set of commonly used instructions. If a line correctly uses one of these instructions, it is counted as a HLASM line. A continued line of a HLASM line is also a HLASM line. If a line exceeds 80 characters, it is not counted as a HLASM line.
-
-    Comment lines and empty lines are skipped and not counted.
-
-    We tested the detection on 11,000 HLASM files and 9,000 non-HLASM files. The best results were observed using a ratio of 4:10, with 88% true positive recognition and 95% true negative recognition.
-
-    Because of the indeterminate outcomes, this method is meant to be used as a fall-back in case all other methods do not suffice.
+    Automatic detection applies only to plaintext files without an extension and can be disabled with the `useAutodetection` setting. It counts nonempty, non-comment lines and recognizes lines matching a built-in instruction list or continuing a recognized line; lines longer than 80 characters do not score. Detection succeeds when more than 40% of counted lines score. This heuristic is not a language parser and can produce false positives or negatives.
 
 All detection layers are visualized in the following picture:
 
@@ -73,8 +66,6 @@ If a workspace contains a HLASM file, but does not have the configuration files 
 
 To highlight HLASM code, a semantic (server-side) approach is desired. Due to the multi-layered nature of the language, specific parts of the code commonly cannot be properly highlighted unless a previous part was completely processed (parameters for instructions, skipped code thanks to code generation, defined macros, continuations, etc.)
 
-Based on the open [pull request to the VSCode Language Server](https://github.com/microsoft/vscode-languageserver-node/pull/367/files), we added *semanticHighlighting* as an extra feature of LSP. This feature works in a very similar manner, implementing the LSP interfaces that VSCode provides. It works as a notification from the server to the client, containing ranges inside the document and their respective tokens (e.g. instruction, label, parameter, comment).
+The extension uses the LSP semantic-token request to obtain server-side highlighting. The server returns token types and ranges based on the analyzed HLASM source.
 
-We also extended *semanticHighlighting* to *ASMsemanticHighlighting*, which adds the ability to notify the client about a new code layout, specifically the *begin*, *continuation* and *continue* columns. These fields can be set in the HLASM code (via an ICTL instruction) and are required for the *Continuation Handling* feature to work properly. Our client-server communication is shown in the figure below.
-
-<img src="img/lsp_addition.svg" alt="The addition of semantic highlighting to the LSP communication." />
+Continuation handling uses the source layout information produced by analysis, including the configured begin, continuation, and continue columns (which can be changed by ICTL). The client uses this information when applying continuation-aware editor commands.

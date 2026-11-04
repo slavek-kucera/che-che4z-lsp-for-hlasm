@@ -1,9 +1,10 @@
+# HLASM overview
+
 Ordinary assembly languages consist solely of ordinary machine instructions. High-level assemblers generally extend them with features commonly found in high-level programming languages, such as control statements similar to *if, while, for* as well as custom callable macros.
 
 IBM High Level Assembler (HLASM) satisfies this definition and adds other features, which are described in this section.
 
-Syntax
-------
+## Syntax
 
 HLASM syntax is similar to a common assembler, but due to historical reasons it has limitations, such as the line length limit of 80 characters (as that was the length of a punched card line).
 
@@ -79,8 +80,7 @@ Some instructions also support the *extended format* of the operands. This allow
 
 <img src="img/line.png" alt="Description of line columns (source: HLASM Language Reference)." />
 
-Assembling
-----------
+## Assembling
 
 This section describes the assembly process of HLASM.
 
@@ -259,8 +259,7 @@ Although CA processing might act like text preprocessing, it is still interlinke
 
 To sum up, CA processing has variables for storing values during the compilation and CA instructions for conditional branching. Hence, it is Turing-complete while still evaluated during compile-time.
 
-HLASM Source Structure
-----------------------
+## HLASM Source Structure
 
 The file that generates the object code is called an *open-code* file. It is the entry file of the HLASM compiler. Each open-code file can have in-file dependencies, specifically:
 

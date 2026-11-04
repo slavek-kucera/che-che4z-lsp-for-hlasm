@@ -1,4 +1,6 @@
 
+# Instruction format validation
+
 One of the essential ways to provide results of parsing to the user is through error messages. Many of these messages are created in the *Instruction checker* which validates the usage of different kinds of instructions.
 
 Instruction checker is an abstract class for various types of instructions. Its `check` method is called from the [[instruction processors]] to check whether the specific instruction is used with correct parameters. As assembler and machine instructions have different formats, we derive separate *assembler* and *machine* checkers from the instruction checker. CA instructions do not have a derived checker class as they are all checked during their interpretation.
@@ -25,7 +27,7 @@ Both the assembler and machine checkers work in a similar manner:
 
 5.  If there is a mismatch, a diagnostic is added to the passed diagnostic container.
 
-### Machine Instruction Checker
+## Machine Instruction Checker
 
 All machine instructions have a precisely defined format which makes validation based on these formats straightforward. The machine instructions checker operates with machine instructions and their mnemonic codes.
 
@@ -33,16 +35,14 @@ The formats are defined by several basic operands such as register and address, 
 
 <img src="img/org_diagram.svg" alt="Operand diagram for the ORG instruction." />
 
-### Assembler Instruction Checker
+## Assembler Instruction Checker
 
 Validation of assembler instructions is more complicated as there are no pre-defined formats for them. Each of them is described by custom operand diagrams, which demonstrate the dependencies and relations between operands of a specific instruction. An example of such a diagram for the ORG instruction is shown in the picture above. As an addition to the basic operands used for machine instructions, each assembler instruction might have its own operands, called keywords.
 
 Due to these irregularities, we derive instruction-specific classes from the assembler instruction class. Each of them implements the `check` method, to provide the customized checking.
 
-#### Data Definition Checking
+### Data Definition Checking
 
 A data definition is a type of operand in HLASM. It represents data that is assembled directly into object code (see [[HLASM overview]]).
 
-Since there are many types of data definition, there is a data definition subcomponent of instruction validation. Whenever any component of the project needs information about a data definition operand, it can use this subcomponent. It analyzes each type of data definition and is able to return its length and attributes and check its validity.
-
-Each type is different and many have special conditions that must be met to be valid. Hence, there is an abstract class `data_def_type_base`, which has 38 implementations — one for each type (including type extensions). The types are then available in a static associative map that maps names of types to their representations.
+Since there are many types of data definition, instruction validation includes a data definition component. It analyzes data definition operands to determine their length and attributes and to check their validity. The type-specific implementations are registered in a map keyed by data definition type; see `parser_library/src/checking/data_definition` for the current set.

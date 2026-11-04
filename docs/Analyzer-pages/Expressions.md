@@ -1,6 +1,8 @@
+# Expressions
+
 HLASM differentiates two kinds of expressions: *Conditional Assembly* (CA) and *Machine* expressions. CA expressions appear in conditional assembly, which is processed during compilation. Machine expressions are used with assembler and machine instructions.
 
-# CA Expressions
+## CA Expressions
 
 HLASM evaluates CA expressions during assembly generation. For further details, refer to the [[HLASM overview]].
 
@@ -41,7 +43,7 @@ This class defines a custom EBCDIC literal and provides helper functions for con
 
 <img src="img/ebcdic.png" alt="EBCDIC layout. Taken from https://i.stack.imgur.com/h3u5A.png."/>
 
-## Resolution and evaluation of CA expressions
+### Resolution and evaluation of CA expressions
 
 To evaluate a CA expression, the expression object has to be resolved once. Each class overrides the `resolve_expression` method which typically checks whether it has the correct number of fields and that the fields are of the correct type. The `ca_expr_list` class does the most of the resolving work.  
 It contains an algorithm that creates an expression tree from its list of expression terms. This tree is then used for further evaluation.
@@ -51,7 +53,7 @@ During the evaluation, variable and ordinary symbols are substituted for their v
 
 Lookahead is triggered in conditional assembly expressions when an evaluation visits a yet undefined ordinary symbol. As this might be a rather demanding operation, the `ca_expression` class contains the method `get_undefined_attributed_symbols`. It looks for all the undefined symbol references in the expression and collects them in a common collection. Then, the lookahead can be triggered to look for all references in the collection. Hence, it is triggered once per expression rather than any time an undefined symbol reference is found.
 
-# Machine expressions
+## Machine expressions
 
 In HLASM, machine expressions are used as operands of machine and assembler instructions. Their result is a simple absolute number or an address.
 

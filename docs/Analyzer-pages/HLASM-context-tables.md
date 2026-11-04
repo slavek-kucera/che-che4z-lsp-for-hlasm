@@ -1,3 +1,5 @@
+# HLASM context tables
+
 HLASM context tables (in code referred to as `hlasm_context`) are composed of tables and stacks that describe the state of the currently processed open-code. This structure is persistent between source files within an open-code. It is created in an analyzer and has the same lifespan.
 
 The structure is composed of:
@@ -26,7 +28,7 @@ Stores structures for LSP requests.
 -   *Ordinary assembly context*  
 Encapsulates structures describing ordinary assembly.
 
-### Macro Definition
+## Macro Definition
 
 HLASM context stores visited macro definitions in the *macro storage*.
 
@@ -51,7 +53,7 @@ When a macro is called, a *macro invocation* object is created. It shares the co
 
 The macro invocation is stored in the context’s *scope stack*.
 
-### Scope Stack
+## Scope Stack
 
 This stack (the stack of `code_scope` objects) holds information about the scope of variable symbols. The scope changes when a macro is visited. The initial scope is the open-code.
 
@@ -65,7 +67,7 @@ The stack elements contain:
 
 -   Branch counter (for ACTR instruction).
 
-### COPY
+## COPY
 
 HLASM context stores visited COPY members in the *copy storage*.
 
@@ -73,7 +75,7 @@ The COPY member definition is much more simple than the macro definition as it d
 
 When a copy is visited, a copy member invocation is created and pushed in the copy stack of the last entry of the *source stack*.
 
-### Source Stack and Processing Stack
+## Source Stack and Processing Stack
 
 These stacks are responsible for the nests of opened files (source stack) and what they are opened for (processing stack). As the relation of source entry and processing entry is one-to-many, the information is stored in two arrays rather than one.
 
@@ -95,13 +97,13 @@ The reason behind organizing these two stacks in such a way is:
 
 2.  Ease of retrieval of the correct copy stack for a copy statement provider.
 
-### ID Storage
+## ID Storage
 
 ID storage holds the string identifiers that are used by the open-code. It stores the string and retrieves a pointer. It is guaranteed that if two different strings with the same value are passed to the storage, the resulting pointers are equal.
 
 It simplifies work with IDs and saves space.
 
-### Variable Symbols
+## Variable Symbols
 
 In HLASM language, a variable symbol is a general term for symbols beginning with an ampersand. However, they can be separated into several structures that capture a common behavior:
 
@@ -115,13 +117,13 @@ They inherit the *variable symbol* as a common abstract ancestor. SET symbols ar
 
 <img src="img/variable_arch.svg" alt="The inheritance of variable symbols." />
 
-### LSP Context
+## LSP Context
 
 The LSP context serves as the collection point for the data needed to answer LSP requests. It is part of the HLASM context to be able to pass on LSP data between different parsed files.
 
 The [[LSP data collector]] stores its values inside the LSP context tables.
 
-### Ordinary Assembly Context
+## Ordinary Assembly Context
 
 The above described structures aimed to describe the high-level part of the language (code generation). As we move closer to the resulting object code of the source file, the describing structures get complicated. Therefore, HLASM context contains an object storing just this part of the processing.
 
@@ -135,7 +137,7 @@ Ordinary assembly context consists of three main components (see the picture abo
 
 3.  *Symbol dependency tables*. Contains yet unresolved dependencies between symbols prior to the currently processed instruction.
 
-#### Symbol
+### Symbol
 
 This class represents HLASM ordinary symbols. Besides its identifier and location, the symbol contains the components *value* and *attributes*.
 
@@ -145,11 +147,11 @@ Value
 Attributes  
 Holds symbol attributes like type, length, scale and integer.
 
-#### Section
+### Section
 
 This class is a structure representing a HLASM section (created by CSECT, DSECT, ...). It contains the *section kind*, which describes the type of the section prior to the used instruction. The structure also holds the *location counter storage* with defined location counters.
 
-#### Location Counter
+### Location Counter
 
 This structure contains data and operations for one location counter. The data is stored in the helper sub-structure *location counter data*.
 
@@ -192,7 +194,7 @@ When a space length becomes known, all addresses containing the spaces need to b
 
 The ORG instruction can arbitrarily move the location counter’s value forward and backward. In addition to that, ORG can also order the location counter to set its value to the next available value (the lowest untouched address, see [[HLASM overview#Location_Counter|HLASM overview]]). Combining this with the possible spaces creation, the location counter holds an array of location counter data to properly set the next available value.
 
-#### Symbol Dependency Tables
+### Symbol Dependency Tables
 
 HLASM forbids cyclic symbol definition. This component maintains dependencies between symbols and detects possible cycles. This section describes the main components of dependency resolution.
 
