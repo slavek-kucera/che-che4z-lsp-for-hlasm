@@ -4,6 +4,8 @@ Ordinary assembly languages consist solely of ordinary machine instructions. Hig
 
 IBM High Level Assembler (HLASM) satisfies this definition and adds other features, which are described in this section.
 
+This page describes HLASM language behavior. The project analyzer models source semantics for editor features; it does not invoke the IBM assembler or emit object files.
+
 ## Syntax
 
 HLASM syntax is similar to a common assembler, but due to historical reasons it has limitations, such as the line length limit of 80 characters (as that was the length of a punched card line).
@@ -122,7 +124,7 @@ Following are examples of assembler instructions:
 
 -   **COPY** — copies text from a specified file (called a *copy member*) and pastes it in place of the instruction. The path to the folder of the file is passed to assembler before the assembly starts. It is very similar to the C preprocessor `#include` directive.
 
--   **CSECT** — creates an executable control section, which serves as the start of relative addressing. It is followed by a sequence of machine instructions.
+-   **CSECT** — defines or resumes an executable control section and establishes a base for relative addressing. The section can contain both machine instructions and data.
 
 <!-- -->
 
@@ -163,11 +165,11 @@ The dependency graph created from these principles might be arbitrarily deep and
 
 ### Object File Layout
 
-The product of ordinary assembly is an object file. This section describes its layout.
+Ordinary assembly produces an object module. This section describes the relationship between control sections and addresses in that module.
 
 #### Sections
 
-An object file consists of so-called *sections*. They are user-defined (by instructions such as CSECT and DSECT) and can be of different kinds, each with various properties. Absolute positions of sections within the object file are undefined — they are determined automatically after compilation. This also implies that all relocatable symbols are only defined relatively to the section that contains them.
+An object module contains control sections, such as those defined by CSECT or RSECT. DSECT defines a dummy section for describing storage layouts and does not contribute bytes to the object module. The absolute positions of relocatable control sections are assigned by later processing, so relocatable symbols are defined relative to their section.
 
 #### Location Counter
 
@@ -175,9 +177,9 @@ Any time a machine instruction is encountered, its opcode is outputted to the *n
 
 The user may define more location counters and then arbitrarily switch between them to state the next address for code generation. Therefore, at all times, there is one and only one location counter active, which defines where the next machine instruction will be generated.
 
-At the end of assembly, all code denoted by location counters is assembled in a well-defined order, and so the absolute position of all relocatable symbols within their section is known.
+The assembler associates generated instructions and data with their control section and location counter. Later processing assigns absolute addresses to relocatable sections, while symbols remain defined relative to their sections.
 
-The value of the location counter can be arbitrarily changed by the ORG instruction. It can be moved backwards or forwards (with restriction of counter underflow) to set the next address. This means that user can generate some code, move counter backwards and overwrite it. Then the ORG instruction can be used to set location counter to the next available untouched address to continue in object creation.
+The ORG instruction can reposition the location counter subject to assembler rules. It can move the counter forward or backward to set the next address, and an empty first operand can select the next available location. Moving backward can cause later generated storage to overlap previously described storage.
 
 ### Conditional Assembly
 

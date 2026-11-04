@@ -10,7 +10,7 @@ The output document retrieves the latest results from the language server. When 
 
 ## Assembler listing files
 
-Files with the `.listing` extension use the `hlasm-listing` language mode. The extension has grammar variants for general and Endevor listings, with short and long object-code columns. It parses supported listing layouts client-side and provides syntax highlighting, listing diagnostics, document outlines, symbol navigation, references, and hover information. Symbol navigation uses the symbol cross-reference data in the listing; it does not query the language server's analysis of the original source.
+Files with the `.listing` or `.lst` extension use the `hlasm-listing` language mode. The extension has grammar variants for general and Endevor listings, with short and long object-code columns. It parses supported listing layouts client-side and provides syntax highlighting, listing diagnostics, document outlines, symbol navigation, references, and hover information. Symbol navigation uses the symbol cross-reference data in the listing; it does not query the language server's analysis of the original source.
 
 The outline includes sections found in a listing, such as the option summary, external symbol dictionary, object code, relocation dictionary, symbol cross-references, macro and COPY summary, DSECT cross-reference, using map, register cross-reference, and assembler summary. A separate **Offsets** outline shows object-code addresses and, where identified, offsets within a control section. Listings with multiple listing sections appear as separate outline roots.
 

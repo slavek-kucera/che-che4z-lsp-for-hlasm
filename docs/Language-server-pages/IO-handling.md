@@ -4,4 +4,4 @@ Native server streams provide framed JSON-RPC messages over standard input/outpu
 
 The main loop reads parsed JSON messages and passes them through `message_router`. Ordinary LSP traffic is queued for the LSP server worker. Routed messages are delivered to their registered service; DAP traffic is unwrapped and queued for the matching DAP session. External-file and virtual-file services are also connected through the router.
 
-The LSP server owns its message queue and worker thread. Each DAP session owns a separate queue and worker thread, along with wrappers that map DAP session messages onto the routed transport. There is no shared `request_manager` queue that serializes LSP and DAP requests. Refer to `language_server/src/main.cpp`, `message_router`, and `dap/dap_session.cpp` for the current flow.
+The LSP server owns its message queue and worker thread. Each DAP session owns a separate queue and worker thread, along with wrappers that map DAP session messages onto the routed transport. Refer to `language_server/src/main.cpp`, `message_router`, and `dap/dap_session.cpp` for the current flow.
