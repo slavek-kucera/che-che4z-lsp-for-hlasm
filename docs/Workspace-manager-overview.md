@@ -22,6 +22,8 @@ File contents are provided through the file manager abstraction. File objects re
 
 The workspace implements the parse-library provider used during analysis. When COPY statements or macro calls require another source, the provider resolves it through the configured processor group and library configuration, obtains the file through the relevant file provider, and analyzes it in the caller’s HLASM context. Dependencies discovered during processing are recorded so changes can invalidate dependent results.
 
+Local libraries are read from storage. Non-local files and directory listings can be requested asynchronously from the client extension through the external-file interface. See [[External source integration]] for this provider boundary and [[Libraries configuration]] for the library configuration that selects those resources.
+
 ## Analysis results and diagnostics
 
 The analyzer owns or references HLASM context according to the analysis options and produces diagnostics, semantic tokens, and processing metrics. Workspace results retain information needed by language feature queries, including definitions, references, hover, completion, document symbols, folding ranges, branch information, and generated outputs.

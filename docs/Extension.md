@@ -69,3 +69,7 @@ To highlight HLASM code, a semantic (server-side) approach is desired. Due to th
 The extension uses the LSP semantic-token request to obtain server-side highlighting. The server returns token types and ranges based on the analyzed HLASM source.
 
 Continuation handling uses the source layout information produced by analysis, including the configured begin, continuation, and continue columns (which can be changed by ICTL). The client uses this information when applying continuation-aware editor commands.
+
+### Generated Output and Listings
+
+The extension can open generated MNOTE/PUNCH output for an analyzed HLASM source file. It also recognizes supported assembler listing files and provides listing-specific navigation and outline features. These are separate paths: generated output comes from server-side analysis, while listing parsing and navigation are implemented in the extension. See [[Output and listings]] for details.
