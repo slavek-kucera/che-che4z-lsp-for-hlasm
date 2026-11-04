@@ -1,54 +1,45 @@
 # Statement providers
 
-Due to the macro definitions, copy file includes and statement generation, it is difficult to determine which statement to process next. For this reason, we define abstraction over various sources of statements called *statement providers*.
+Statement providers produce statements from open code, COPY members, and macro definitions. The processing manager checks them in priority order:
 
-Unlike statement processors, statement providers are ordered based on the priority (lower index, greater priority):
+1. Macro definition provider
+2. COPY definition provider
+3. Open-code provider
 
-1.  Macro definition statement provider
-2.  Copy definition statement provider
-3.  Opencode statement provider
+After each statement, a higher-priority provider may become active, for example when a macro or COPY member is invoked.
 
-In each iteration of the [[processing manager]], providers are asked whether they have statements to provide based on the ordering. That is because after each iteration, a provider with greater priority than the previously used one can be activated.
+The table shows how provider exhaustion affects each processor:
 
-| **Processors** | Macro provider ends | Copy provider ends | Opencode provider ends |
-|:---------------|:---:|:---:|:---:|
-| **Opencode**   | continue | continue | finish |
-| **Copy**       | finish | continue | finish |
-| **Macro**      | finish | continue | finish |
-| **Lookahead**  | finish | continue | finish |
+| Processor | Macro provider ends | COPY provider ends | Open-code provider ends |
+| --- | --- | --- | --- |
+| Open code | Continue | Continue | Finish |
+| COPY definition | Finish | Continue | Finish |
+| Macro definition | Finish | Continue | Finish |
+| Lookahead | Finish | Continue | Finish |
 
-For the main loop to be correctly defined, the end of the opencode provider triggers the terminal condition for all statement processors. Hence, when the opencode provider finishes, all the processors finish as well and the processing ends (see the table above).
+When the open-code provider ends, its terminal condition finishes the remaining processors and analysis ends.
 
-## Statement Passing
+## Passing statements
 
-In HLASM language, it is difficult to parse statements into one common structure due to its *representational ambiguity*; the major difference between operand fields of different instruction formats. Moreover, when parsing statements, the instruction format can be yet unknown. Therefore, operand fields are stored as strings. This means that during statement passing when instruction format is deduced, the provider has the responsibility to produce the correct statement format. The following steps are applied in the statement passing (see also the picture below):
+HLASM operand formats depend on the instruction, which may not be known when a statement is first read. Providers can therefore store operand text as a string and request its format from the active processor. The handoff works as follows:
 
-1.  The provider retrieves the instruction field part of the statement.
+1. The provider reads the instruction field.
+2. It calls the processor's `get_processing_status` method with that field.
+3. The returned status identifies the operand format to parse.
+4. The provider parses the statement in that format and passes it to the processor.
 
-2.  The provider calls the processor method `get_processing_status` with the instruction field as a parameter.
+<img src="img/process_next.svg" alt="Statement provider and processor handoff." />
 
-3.  The return value of the call determines the required format of the operand field for the processor; the whole statement can be retrieved correctly.
+## COPY and macro definition providers
 
-4.  The provider returns the correctly formatted statement to the processor.
+`copy_statement_provider` and `macro_statement_provider` provide statements from an invoked COPY member or macro. When that stream ends, the manager selects the next available provider by priority.
 
-<img src="img/process_next.svg" alt="Process of statement passing."/>
+During macro expansion, `ordinary_processor::NEST_LIMIT` limits the scope stack to 100 entries. The analyzer reports an error if the limit is exceeded. It also detects a COPY member already active in the current COPY nest and reports recursive COPY processing.
 
-## Copy and Macro Definition Provider
+## Open-code provider
 
-These providers are activated when a COPY instruction copies a file into the source code or when a macro is visited, respectively. They provide a sequence of statements to an arbitrary processor until all statements from the copy or macro definition are provided. After that, if there is no nested invocation, a provider with a lower priority is selected.
+`opencode_provider` reads logical statements and parsed fields from the source through the [[Parser]].
 
-The analyzer enforces a scope-stack limit of 100 during macro expansion and reports an error when that limit is exceeded.
+## Statement-fields parser
 
-The analyzer detects a COPY member that is already active in the current COPY nest and reports recursive COPY processing.
-
-## Opencode Provider
-
-The opencode provider is active as long as there are statements in the source file. It obtains logical statements and parsed fields through the [[parser]].
-
-## Statement Field Parser
-
-The statement field parser is an interface passed to the statement providers by the processing manager. It is implemented by the [[parser]].
-
-At first, it is used during statement passing. In some cases the provider is requested to provide a specific format of a string-stored statement. The string is re-parsed with the according format. Then the field is returned back to the statement provider.
-
-Another use of the field parser is in the opencode processor as model statements are resolved there. After variable symbol substitution, the resulting string field is re-parsed with the field parser.
+The `statement_fields_parser` interface is passed to providers by the processing manager and is implemented by the parser. Providers use it to parse string-stored operands in a requested format. The open-code processor also uses it to reparse model statements after variable substitution.

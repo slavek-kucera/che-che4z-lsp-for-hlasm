@@ -8,6 +8,6 @@ LSP uses JSON-RPC requests, responses, and notifications. The server supports do
 
 ## Debug Adapter Protocol
 
-DAP uses its own request, response, and event message model. The HLASM debugger traces analysis rather than executing a generated binary. The client can set source and function breakpoints, launch or disconnect a trace, continue or pause, step in/over/out, inspect threads, stack frames, scopes and variables, and evaluate expressions. The DAP feature registration in `language_server/src/dap/dap_feature.cpp` defines the current supported requests.
+DAP has its own request, response, and event model. The HLASM debugger traces analysis rather than executing a generated binary. The client can set source and function breakpoints, launch or disconnect a trace, continue or pause, step in/over/out, inspect threads, stack frames, scopes and variables, and evaluate expressions. The supported requests are registered in `language_server/src/dap/dap_feature.cpp`.
 
 For server feature registration and message routing, see [[LSP and DAP server]] and [[IO handling]].

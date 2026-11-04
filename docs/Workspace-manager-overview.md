@@ -1,26 +1,26 @@
 # Workspace manager overview
 
-The parser library workspace manager is the public coordination layer for editor documents and workspaces. It routes document synchronization, workspace changes, language queries, configuration changes, diagnostics, and debugger operations to the corresponding workspace state.
+The parser library's `workspace_manager` is the public coordination layer for editor documents and workspaces. It routes document synchronization, workspace changes, language queries, configuration changes, diagnostics, and debugger operations to the corresponding workspace state.
 
 ## Request scheduling
 
-`workspace_manager_impl` in `parser_library/src/workspace_manager.cpp` serializes workspace operations through a FIFO work queue. Public notification methods such as open, change, close, watched-file changes, and workspace updates append work items. Query methods such as definition, references, hover, completion, semantic tokens, symbols, folding, branch information, and output retrieval also enqueue work and return through a `workspace_manager_response` callback.
+`workspace_manager_impl` in `parser_library/src/workspace_manager.cpp` serializes workspace operations through a FIFO work queue. Notifications such as `did_open_file`, `did_change_file`, `did_close_file`, `did_change_watched_files`, `add_workspace`, and `remove_workspace` append work items. Queries such as `definition`, `references`, `hover`, `completion`, `semantic_tokens`, `document_symbol`, `folding`, `branch_information`, and `retrieve_output` also enqueue work and return results through `workspace_manager_response`.
 
-The server calls `idle_handler` to advance this work. It performs queued state changes in order and resumes asynchronous tasks incrementally. Parsing is driven from the workspace’s pending parse requests. Before a queued language query is answered, the manager drains pending analysis so the query sees results for the latest preceding document changes. Notifications do not each force a separate full parse; queued changes are applied first, then the manager runs the parse loop and publishes diagnostics when parsing makes progress.
+The server calls `idle_handler` to advance the queue. The manager applies state changes in order and resumes asynchronous tasks incrementally. Parsing follows each workspace's pending parse requests. Before answering a language query, the manager drains pending analysis so the query sees results for all earlier document changes. It applies queued changes before parsing and publishes diagnostics as analysis progresses, rather than forcing a full parse after each notification.
 
-If a new file-change item reaches the front of the queue while analysis is suspended, the manager discards the active parse task before applying that change. Analysis is then scheduled again from the updated file state. A cancelled query is detected through its response handle’s validity check and is completed with the LSP request-cancelled error instead of invoking its workspace query.
+If a file-change item reaches the front of the queue while analysis is suspended, the manager discards the active parse task before applying the change, then schedules analysis from the updated file state. The manager checks whether a query's response handle is still valid before running it. If the request was cancelled, it returns the LSP request-cancelled error without invoking the workspace query.
 
-Some work items can wait for external configuration responses. While the front item has unresolved configuration requests, `idle_handler` returns and resumes processing when the response callback arrives. Configuration updates and workspace open/close operations use the same queue so they are ordered with document work. Opcode suggestions are an exception: `make_opcode_suggestion` computes and responds immediately outside the queue.
+Some work items wait for external configuration responses. If the front item has unresolved requests, `idle_handler` returns and resumes processing when a response arrives. Configuration updates and workspace add/remove operations use the same queue as document work. `make_opcode_suggestion` is an exception: it computes and returns suggestions immediately, outside the queue.
 
 ## Workspace state and parsing
 
-A `workspace` tracks files, configuration, dependencies, and results for one LSP workspace. Its `parse_file` operation processes pending work and returns parse results. The workspace marks documents for parsing when their contents or relevant watched files change, and reparses dependants when a dependency changes. Configuration changes can also invalidate results and schedule reparsing.
+A `workspace` tracks files, configuration, dependencies, and results for one LSP workspace. Its `parse_file` operation processes pending work and returns parse results. The workspace schedules documents for analysis when their contents or relevant watched files change, and reparses dependants when a dependency changes. Configuration changes can also invalidate results and schedule analysis.
 
-File contents are provided through the file manager abstraction. File objects represent both documents edited through LSP and files read from storage; virtual files and externally supplied files are supported through dedicated providers. Avoid assuming that every workspace file is a local disk file or that the library always holds the current contents of every file under a workspace folder.
+The file manager supplies file contents. `file` objects represent both documents edited through LSP and files read from storage; dedicated providers support virtual and external files. Workspace files may come from remote or virtual sources, and the library does not necessarily hold current contents for every file under a workspace folder.
 
 ## Dependency resolution
 
-The workspace implements the parse-library provider used during analysis. When COPY statements or macro calls require another source, the provider resolves it through the configured processor group and library configuration, obtains the file through the relevant file provider, and analyzes it in the caller’s HLASM context. Dependencies discovered during processing are recorded so changes can invalidate dependent results.
+The workspace implements `parse_lib_provider` for analysis. When a COPY statement or macro call needs another source, the provider resolves it through the configured processor group and library settings, retrieves it through the appropriate file provider, and analyzes it in the caller's `hlasm_context`. The workspace records discovered dependencies so that changes can invalidate dependent results.
 
 Local libraries are read from storage. Non-local files and directory listings can be requested asynchronously from the client extension through the external-file interface. See [[External source integration]] for this provider boundary and [[Libraries configuration]] for the library configuration that selects those resources.
 
@@ -32,7 +32,7 @@ Diagnostics are accumulated in `diagnosable_ctx` during analysis. Workspace and 
 
 ## File and processor implementation
 
-Per-file processing state is held by the private workspace component `processor_file_components`. The `file` interface abstracts file location, text, edit state, version, and freshness. See `parser_library/src/workspaces/workspace.h` and `file.h` for these internal boundaries.
+Per-file processing state is held by the private workspace component `processor_file_components`. The `file` interface abstracts file location, text, edit state, version, and freshness. See `parser_library/src/workspaces/workspace.h` and `parser_library/src/workspaces/file.h` for these internal boundaries.
 
 ## Debugging
 

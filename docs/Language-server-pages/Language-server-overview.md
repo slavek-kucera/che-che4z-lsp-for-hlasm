@@ -6,4 +6,4 @@ The LSP server processes its own incoming queue on an LSP worker thread. Each DA
 
 ## Example: hover request
 
-For a hover request, the LSP feature reads the document URI and cursor position from the request, calls the workspace-manager hover operation, then returns the result using the LSP response provider. The workspace uses the latest analysis results for that document. The exact transport and scheduling details are described in [[IO-handling]].
+For a hover request, the LSP feature reads the document URI and cursor position, calls `workspace_manager::hover`, and returns the result through the LSP response provider. The workspace uses the latest analysis results for that document. See [[IO-handling]] for transport and scheduling details.

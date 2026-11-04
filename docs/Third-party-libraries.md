@@ -1,9 +1,9 @@
 # Third-party libraries
 
-The build fetches and uses the following principal third-party C++ dependencies:
+The build uses these principal third-party C++ libraries:
 
-- **Standalone Asio** — provides native networking and I/O support, including TCP transport. It is fetched from the Asio repository by `cmake/external_boost.cmake`.
-- **JSON for Modern C++ (`nlohmann/json`)** — parses and serializes JSON-RPC messages used by the language server and its integrations.
-- **GoogleTest** — used for C++ tests when testing is enabled; it is not required for a production-only build.
+- **Standalone Asio** provides native networking and I/O, including TCP transport. CMake fetches it from the Asio repository through `cmake/external_boost.cmake`.
+- **JSON for Modern C++ (`nlohmann/json`)** parses and serializes JSON-RPC messages used by the language server and its integrations.
+- **GoogleTest** is used by C++ tests when testing is enabled and is not required for a production build.
 
-The pinned dependency sources and build options are maintained in `cmake/external_*.cmake` and the root `CMakeLists.txt`.
+Pinned dependency sources and build options are defined in `cmake/external_*.cmake` and the root `CMakeLists.txt`.

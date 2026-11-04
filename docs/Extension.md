@@ -34,7 +34,7 @@ These editing commands use fixed client-side defaults: the continuation column i
 
 ### Configuration code actions
 
-When workspace configuration files or settings need attention, the extension offers CodeLens and quick-fix actions to create or open the relevant configuration. If neither workspace configuration file exists, it can offer to create both templates.
+When workspace configuration files or settings need attention, the extension offers `CodeLens` and quick-fix actions to create or open the relevant configuration. If neither workspace configuration file exists, it can offer to create both templates.
 
 ### HLASM semantic highlighting
 

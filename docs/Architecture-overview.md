@@ -14,7 +14,7 @@ Protocol handlers are grouped into features. The LSP feature set includes text s
 
 The parser library exposes a workspace manager API. It tracks workspace and file state, configuration, dependency relationships, parsing results, diagnostics, and debugger state. A workspace schedules analysis when source or configuration inputs change and resolves COPY and macro dependencies through configured libraries and external-file providers.
 
-The analyzer processes source with its parser, HLASM context, and processing components. It offers synchronous `analyze()` and awaitable `co_analyze()` entry points. Results include diagnostics, semantic tokens, context information, and performance metrics; workspace-level queries expose language features and outputs such as symbols, folding ranges, branch information, and generated output.
+The analyzer processes source using its parser, HLASM context, and processing components. Its `analyze()` entry point runs synchronously; `co_analyze()` provides the awaitable path used by workspace parsing. Results include diagnostics, semantic tokens, context information, and performance metrics. Workspace queries expose language features such as symbols, folding ranges, and branch information, along with generated output.
 
 ## Client extension
 
