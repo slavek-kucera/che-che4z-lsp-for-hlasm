@@ -1,10 +1,12 @@
+# Processing manager
+
 The processing manager is a major component in the processing of a HLASM source file. It decides which stream of statements is to be processed and how statements are to be processed. It contains components responsible for instruction interpretation as well as instruction format validation.
 
 The nature of HLASM source interpretation requires that various parsers and code generators interlace to implement semantics of all instructions. The processing manager performs this by maintaining 2 sets of active generators (“providers”) and consumers (parsers, “processors”) and executing them on demand, in an interleaved manner.
 
 <img src="img/processing_manager_arch.svg" alt="Architecture of the processing manager" />
 
-### Overview
+## Overview
 
 The following objects passed by the analyzer serve as an input for the processing manager:
 
@@ -22,7 +24,7 @@ The following objects passed by the analyzer serve as an input for the processin
 
 -   *Processing tracer* for tracing processed statements (see [[macro tracer]]).
 
-### Composition
+## Composition
 
 As the processing of the HLASM source file is rather complicated, we define a complex set of abstraction objects over the complicated assembling of HLASM language:
 
@@ -40,7 +42,7 @@ Instruction format validators are used by instruction processors. As an input, t
 
 The processing manager encapsulates above mentioned objects and determines which processor/provider is used next.
 
-### Main Loop of Manager
+## Main Loop of Manager
 
 The processing manager contains an array of active statement processors and an array of active statement providers. It is in the control of which processor–provider pair currently operates.
 
@@ -52,7 +54,7 @@ When the provider ends its statement stream or the processor finishes its work, 
 
 2.  When a provider finishes — before the next provider is selected from the array — the manager checks whether it triggers the termination of the current processor as well (see *terminal condition* in the table at the end of [[statement processors]]). If true, perform rule 1, otherwise the current processor stays active.
 
-### Initial State of Manager
+## Initial State of Manager
 
 During initialization, the manager sets various statement providers and processors as a default. This is very important as it determines the way how the source is processed. The manager determines this from *library data* passed by the analyzer.
 

@@ -1,109 +1,45 @@
-In this chapter, we describe how to build the project on different platforms. We only describe methods that we use and are guaranteed to work, but other platforms and versions may work as well.
+# Build instructions
 
-The result of a build is the Visual Studio Code extension packed into a VSIX file, which can be found in the `bin/` subdirectory of the build folder.
+This project builds a native HLASM language server and, optionally, the VS Code extension packages. The repository presets and CI workflow are the maintained reference for supported build configurations.
 
-Prerequisites
--------------
+## Requirements
 
-In order to build the project on any platform, the following software needs to be installed:
+- CMake 3.28 or newer
+- A C++23 compiler supported by CMake
+- Git, for external sources
+- Node.js and npm when building the VS Code client or VSIX
+- Platform-specific toolchains and dependencies for the target (including Emscripten for WebAssembly)
 
--   CMake 3.13 or higher
+## Configure and build
 
--   C++ compiler with support for C++20
+The `dev.debug` and `dev.release` configure presets use Ninja and place their output under `build/debug` and `build/release`, respectively. For example:
 
--   Git (to download sources of the third party software)
+```sh
+cmake --preset dev.debug
+cmake --build build/debug
+```
 
--   npm (to compile the typescript parts of the VS Code extension)
+To build just the native server and libraries without the VS Code package, configure with `-DBUILD_VSIX=OFF`. The project’s `ci-*` presets in `CMakePresets.json` document the CI configurations and target toolchains. Use the matching build preset when building a CI configuration, for example:
 
-Windows
--------
+```sh
+cmake --preset ci-linux_x64
+cmake --build --preset ci-linux_x64
+```
 
-On Windows, we use Visual Studio Community 2019. We also have VS configurations for building and testing the project in WSL.
+The server executable is emitted in the configured runtime output directory. The CI presets use `build/bin`. VSIX packaging is a separate client packaging step and is not the default output of the CI native build preset (`BUILD_VSIX=OFF`).
 
-It is also possible to build the project from the command line:
+To install a packaged extension, use VS Code’s **Install from VSIX...** command or run `code --install-extension <path-to-vsix>`. The desktop and web VSIX packages are distinct; install the package matching the target environment.
 
-    mkdir build && cd build
-    cmake ../
-    cmake --build .
+## CI build targets
 
-Linux
------
-In addition to the prerequisites listed in \[prereq\], the Linux build has two more prerequisites:
+The current CI presets cover Windows x64 and ARM64, Linux x64, ARM64, and s390x, macOS x64 and ARM64, and WebAssembly. These are project CI configurations, not a guarantee that arbitrary host/toolchain combinations are supported. Consult `.github/workflows/CI.yml` and `CMakePresets.json` for the current compiler, SDK, and runner details.
 
--   pkg-config
+The WebAssembly target requires the Emscripten SDK and Node.js. Its server runs in the browser/Node environment and does not provide TCP/IP transport.
 
--   UUID library
+## VS Code extension packages
 
-We build the project for Ubuntu 22.04 and for the Alpine Linux.
+The extension source is in `clients/vscode-hlasmplugin`. Install its npm dependencies with `npm ci`, then use `npm run compile` for the Node extension or `npm run compile:web` for the web extension. Packaging is performed with `vsce` from that client directory; CI produces separate desktop and web VSIX packages. The server binaries must be staged under the client’s `bin` directory for a complete package, as done by CI.
 
-### Ubuntu
+## Tests
 
-On Ubuntu 22.04 the following commands install all prerequisites and then build the project into the `build` folder:
-
-    apt update && sudo apt install cmake g++-11 uuid-dev npm default-jdk
-                           pkg-config maven
-    mkdir build && cd build
-    cmake -DCMAKE_C_COMPILER=gcc-11 -DCMAKE_CXX_COMPILER=g++-11 ../
-    cmake --build .
-
-### Alpine Linux
-
-The build works on Alpine Linux version 3.16. The following commands install all prerequisites and then build the project into the `build` folder:
-
-    apk update && apk add linux-headers git g++ cmake util-linux-dev npm ninja
-                          pkgconfig openjdk11 maven
-    mkdir build && cd build
-    cmake ../
-    cmake --build .
-
-WASM
-----
-
-The project can be built for the WASM target using the Emscripten SDK. Currently the only verified docker image is emscripten/emsdk:3.1.13, also utilized in the CI pipeline.
-
-    apt update && apt-get install -y ninja-build maven
-    mkdir build && cd build
-    emcmake cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DDISCOVER_TESTS=Off -DWITH_LIBCXX=Off -DWITH_STATIC_CRT=Off -DCMAKE_EXE_LINKER_FLAGS="-s NODERAWFS=1" -DCMAKE_CXX_FLAGS="-s USE_PTHREADS=1 -s PTHREAD_POOL_SIZE=8 -s TOTAL_MEMORY=268435456 -s PROXY_TO_PTHREAD=1 -fexceptions -s NODERAWFS=1 -s EXIT_RUNTIME=1 --bind" -DCMAKE_CROSSCOMPILING_EMULATOR="node;--experimental-wasm-threads;--experimental-wasm-bulk-memory" -Dgtest_disable_pthreads=On ../
-    cmake --build .
-
-The project tests or the language server itself then needs to be run in the Node with several experimental features enabled.
-
-    node hlasm_language_server.js
-
-Mac OS
-------
-
-We build the project on MacOS 12. In order to successfully build, first install LLVM 14+ using homebrew.
-
-The project can be built with a snippet like this:
-
-    mkdir build && cd build
-    cmake -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
-          -DLLVM_PATH=<path-to-llvm-installation> ../
-    cmake --build .
-
-For instance, a possible path to LLVM is `/usr/local/opt/llvm8`. You may use `$(brew --prefix llvm)` as the path to the LLVM installation directory.
-
-Running Tests
--------------
-
-Once the project is built, there are two test executables in the `bin/` subdirectory of the build folder: `library_test` and `server_test`. Run both of them to verify the build.
-
-Installation
-------------
-
-The built VSIX can be manually installed into VS Code by following these steps:
-
-1.  Open the extensions tab (Ctrl + Shift + X)
-
-2.  Select “More actions ...” (the ⋯ icon)
-
-3.  Select “Install from VSIX...”
-
-4.  Find the VSIX file and confirm the selection.
-
-5.  The plugin is now installed.
-
-Alternatively, the plugin can be installed with following command:
-
-    code --install-extension <path-to-vsix>
+CTest is enabled by default. CI presets disable test discovery during configuration; see `.github/workflows/CI.yml` for how CI builds and runs native and extension tests. Test targets and commands can vary by platform and preset.
