@@ -18,6 +18,7 @@
     5.1 [[Parser library API]]  
     5.2 [[Libraries configuration]]  
     5.3 [[Workspace manager overview]]
+    5.4 [[External source integration]]
 6. [[Analyzer]]  
     6.1. [[LSP data collector]]  
     6.2. [[Processing manager]]  
@@ -27,9 +28,11 @@
     &emsp;6.2.4 [[Expressions]]  
     6.3. [[Instruction format validation]]  
     6.4. [[Parser]]
-    6.5. [[HLASM context tables]]
+    6.5. [[Preprocessors]]
+    6.6. [[HLASM context tables]]
 7. [[Macro tracer]]
 8. [[Extension]]
+    8.1 [[Output and listings]]
 
 **III. Dependencies and Build Instructions**
 

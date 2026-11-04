@@ -12,6 +12,6 @@ The parser library also uses analyzers for dependencies such as macros and COPY 
 
 The public analyzer interface exposes its context, diagnostics, semantic tokens, and performance metrics. Workspace-level code combines those results with file/dependency state and makes language queries available to the server, including definitions, references, hover, completion, document symbols, folding, branch information, and generated output.
 
-The analyzer composes the parser and logical-line handling with HLASM context tables and processing components. The processing manager drives statement processing. Diagnostics are accumulated in `diagnosable_ctx`.
+The analyzer composes logical-line handling with HLASM context tables and processing components. Configured preprocessors transform the input before generated source is passed through statement processing. The processing manager drives statement processing, and diagnostics are accumulated in `diagnosable_ctx`.
 
-See [[Processing manager]], [[Parser]], [[HLASM context tables]], and [[LSP data collector]] for component-specific details.
+See [[Processing manager]], [[Parser]], [[Preprocessors]], [[HLASM context tables]], and [[LSP data collector]] for component-specific details.
