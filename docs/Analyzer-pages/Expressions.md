@@ -13,6 +13,8 @@ CA expressions support unary and binary operators, functions, variables, and lit
 - `ca_arithmetic_policy`, `ca_binary_policy`, and `ca_character_policy` provide operator precedence, supported functions, operand types, and function parameter information for each expression type.
 - `ebcdic_encoding` provides EBCDIC and UTF-8 conversion helpers.
 
+<img src="img/ebcdic.png" alt="EBCDIC character encoding layout." />
+
 Examples of CA expression terms:
 
 | Class | Example |

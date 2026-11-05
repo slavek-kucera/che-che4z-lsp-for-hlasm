@@ -40,6 +40,8 @@ When workspace configuration files or settings need attention, the extension off
 
 The extension uses the LSP semantic-token request to obtain server-side highlighting. The server returns token types and ranges based on analyzed HLASM source.
 
+<img src="img/semantic_tokens.svg" alt="Standard LSP semantic-token request and analysis flow." />
+
 ### Generated output and listings
 
 The extension can open generated MNOTE/PUNCH output for an analyzed HLASM source file. It also recognizes supported assembler listing files and provides listing-specific navigation and outline features. These are separate paths: generated output comes from server-side analysis, while listing parsing and navigation are implemented in the extension. See [[Output and listings]] for details.
