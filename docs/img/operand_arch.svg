@@ -38,6 +38,6 @@
     <text x="130" y="463" font-size="12">expr_assembler_operand</text><text x="365" y="463" font-size="12">using_instr_assembler_operand</text>
     <text x="600" y="463" font-size="12">complex_assembler_operand</text><text x="835" y="463" font-size="12">string_assembler_operand</text>
     <text x="1070" y="463" font-size="12">text_assembler_operand</text>
-    <text x="750" y="520" font-size="13" fill="#45617c">machine_operand derives directly from operand; assembler_operand derives from evaluable_operand.</text>
+
   </g>
 </svg>
