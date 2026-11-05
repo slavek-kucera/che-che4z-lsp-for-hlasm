@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="525" viewBox="0 0 1200 525">
   <title>Current HLASM language-support architecture</title>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#45617c" /></marker>
     <marker id="arrow-rev" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 Z" fill="#45617c" /></marker>
   </defs>
-  <rect width="1200" height="590" fill="#ffffff" />
+  <rect width="1200" height="525" fill="#ffffff" />
   <g fill="none" stroke="#45617c" stroke-width="2" marker-start="url(#arrow-rev)" marker-end="url(#arrow)">
     <path d="M180 95 H245" />
     <path d="M435 95 H500" />
