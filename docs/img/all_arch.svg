@@ -8,13 +8,13 @@
   <g fill="none" stroke="#45617c" stroke-width="2" marker-start="url(#arrow-rev)" marker-end="url(#arrow)">
     <path d="M180 95 H245" />
     <path d="M435 95 H500" />
-    <path d="M600 145 V205 H420 V240" marker-start="none" />
-    <path d="M600 145 V205 H765 V240" marker-start="none" />
+    <path d="M500 145 V240" marker-start="none" />
+    <path d="M700 145 V240" marker-start="none" />
     <path d="M700 95 H1040 V240" marker-start="none" />
     <path d="M420 320 V390" />
     <path d="M535 435 H630" />
     <path d="M830 435 H925" />
-    <path d="M765 320 V345 H1165 V435 H1155" marker-start="none" />
+    <path d="M870 320 V420 H925" marker-start="none" />
   </g>
   <g font-family="Arial, sans-serif" text-anchor="middle" fill="#18324b">
     <g>

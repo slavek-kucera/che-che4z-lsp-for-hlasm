@@ -8,7 +8,7 @@
   <rect x="500" y="135" width="600" height="300" rx="14" fill="#fbfdfb" stroke="#4a7956" stroke-width="2" />
   <g fill="none" stroke="#45617c" stroke-width="2" marker-end="url(#arrow)">
     <path d="M190 110 H245" />
-    <path d="M445 110 H475 V185 H500" />
+    <path d="M445 165 V185 H500" />
     <path d="M710 260 H760" marker-start="url(#arrow-rev)" />
     <path d="M855 300 V330" marker-start="url(#arrow-rev)" />
     <path d="M950 370 H985" marker-start="url(#arrow-rev)" />
