@@ -3,11 +3,17 @@
   <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#45617c" /></marker></defs>
   <rect width="1500" height="520" fill="#ffffff" />
   <g fill="none" stroke="#45617c" stroke-width="1.8" marker-end="url(#arrow)">
-    <path d="M625 85 V110 H325 V145 M625 110 H910 V145" />
-    <path d="M325 200 V235 H160 V275 M325 235 H360 V275 M325 235 H560 V275" />
-    <path d="M560 330 V355 H345 V390 M560 355 H585 V390" />
+    <path d="M520 85 H325 V145" />
+    <path d="M730 85 H910 V145" />
+    <path d="M200 200 H160 V275" />
+    <path d="M360 200 V275" />
+    <path d="M450 200 H560 V275" />
+    <path d="M470 330 H345 V390" />
+    <path d="M585 330 V390" />
     <path d="M910 200 V275" />
-    <path d="M910 330 V355 H875 V390 M910 355 H1095 V390 M910 355 H1315 V390" />
+    <path d="M875 330 V390" />
+    <path d="M1020 330 V390" />
+    <path d="M1020 330 H1315 V390" />
   </g>
   <g font-family="Arial, sans-serif" text-anchor="middle" fill="#18324b">
     <rect x="520" y="35" width="210" height="50" rx="8" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />

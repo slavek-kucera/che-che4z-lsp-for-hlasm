@@ -8,8 +8,8 @@
   <g fill="none" stroke="#45617c" stroke-width="2" marker-end="url(#arrow)">
     <path d="M205 310 H245" />
     <path d="M550 220 H600" />
-    <path d="M550 445 H575 V340 H600" />
-    <path d="M820 260 H865 V170 H900" />
+    <path d="M550 355 H650 V340" />
+    <path d="M820 210 V170 H900" />
     <path d="M1050 215 V270" />
     <path d="M1050 350 V405" />
   </g>
