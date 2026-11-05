@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="570" viewBox="0 0 1500 570">
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="550" viewBox="0 0 1360 550">
   <title>Current semantic operand type hierarchy</title>
   <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#45617c" /></marker></defs>
-  <rect width="1500" height="570" fill="#ffffff" />
+  <rect width="1360" height="550" fill="#ffffff" />
   <g fill="none" stroke="#45617c" stroke-width="1.8" marker-end="url(#arrow)">
     <path d="M620 75 H160 V135" />
     <path d="M620 75 H340 V135" />
