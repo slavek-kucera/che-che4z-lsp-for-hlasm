@@ -2,7 +2,7 @@
 
 The `processing_manager` coordinates statement sources and the processors that consume them. It maintains the active providers and processors and advances them as analysis proceeds.
 
-<img src="img/processing_manager_arch.svg" alt="Architecture of the processing manager" />
+<img src="img/processing_manager_arch.svg" alt="Current processing-manager providers, processors, and statement-analysis flow." />
 
 ## Components
 

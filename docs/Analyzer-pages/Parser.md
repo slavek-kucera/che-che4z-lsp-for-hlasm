@@ -15,3 +15,9 @@ Parsing is coordinated with statement processing. The parser extracts statement 
 `parser_holder`, declared in `parser_library/src/parsing/parser_impl.h`, maintains source buffers, line and range state, parser context, and a semantic collector. Its methods parse label and instruction fields, operands, remarks, literals, and expressions. The processing manager and statement providers determine when parsing or reparsing is needed.
 
 The parser uses a range provider to preserve source locations when parsing extracted or transformed operand text. It collects parsed statement fields, operands, and model-statement concatenations into semantic structures used by instruction processing, diagnostics, symbol context, and editor features. See `parser_library/src/lexing/logical_line.h`, `parser_library/src/parsing/parser_impl.h`, and the related processing components for implementation details.
+
+## Operand representations
+
+Parsed operands use different semantic structures for each processing format. Machine operands derive directly from `operand`; assembler operands derive from `evaluable_operand`. Other structures represent model, data-definition, conditional-assembly, macro, and empty operands. See `parser_library/src/semantics/operand_impls.h`.
+
+<img src="img/operand_arch.svg" alt="Current semantic operand type hierarchy." />

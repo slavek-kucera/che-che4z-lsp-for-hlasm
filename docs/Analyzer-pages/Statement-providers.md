@@ -28,7 +28,7 @@ HLASM operand formats depend on the instruction, which may not be known when a s
 3. The returned status identifies the operand format to parse.
 4. The provider parses the statement in that format and passes it to the processor.
 
-<img src="img/process_next.svg" alt="Statement provider and processor handoff." />
+<img src="img/process_next.svg" alt="Current statement-provider and processor handoff sequence." />
 
 ## COPY and macro definition providers
 

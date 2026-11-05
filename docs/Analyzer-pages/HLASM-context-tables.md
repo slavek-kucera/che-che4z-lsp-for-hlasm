@@ -23,7 +23,7 @@ Each `code_scope` represents open code or one active macro invocation. It contai
 
 Variable symbols include `SETA`, `SETB`, and `SETC` symbols, system variables, and macro parameters. Macro parameters belong to the active invocation; local and global SET variables use their corresponding scope or global storage. Sequence symbols are stored with macro definitions or, for open code, in the open-code sequence-symbol table.
 
-<img src="img/variable_arch.svg" alt="The inheritance of variable symbols." />
+<img src="img/variable_arch.svg" alt="Current variable-symbol class hierarchy." />
 
 ## COPY members and source state
 
@@ -38,6 +38,8 @@ The context stores COPY member definitions. A COPY invocation is pushed onto the
 ## Ordinary assembly context
 
 The ordinary-assembly context stores ordinary symbols, sections, location counters, literals, and symbol-dependency state. An ordinary symbol has a value and attributes. Its value can be absolute, relocatable, or unresolved; attributes include properties such as type, length, scale, and integer value.
+
+<img src="img/ord_ctx_arch.svg" alt="Components of the ordinary-assembly context." />
 
 A section contains one or more location counters. A location counter tracks storage and the unresolved spaces created when a length or address cannot yet be determined. `ORG` operations may retain multiple candidate location-counter states so the analyzer can resolve the next available location after dependencies become known.
 
