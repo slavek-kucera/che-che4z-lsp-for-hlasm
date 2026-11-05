@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+  <title>Standard LSP semantic-token request and collection flow</title>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#45617c" /></marker>
+    <marker id="arrow-rev" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 Z" fill="#45617c" /></marker>
+  </defs>
+  <rect width="1200" height="440" fill="#ffffff" />
+  <g fill="none" stroke="#45617c" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M230 105 H340" />
+    <path d="M550 105 H660" />
+    <path d="M230 300 H340" />
+    <path d="M550 300 H660" marker-start="url(#arrow-rev)" />
+    <path d="M870 300 H980" marker-start="url(#arrow-rev)" />
+    <path d="M1075 340 V390 H130 V340" marker-start="url(#arrow)" />
+    <path d="M765 145 V245" marker-start="url(#arrow-rev)" />
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#18324b">
+    <rect x="30" y="65" width="200" height="80" rx="10" fill="#e9f4ec" stroke="#4a7956" stroke-width="2" />
+    <text x="130" y="98" font-size="15">HLASM analysis</text><text x="130" y="121" font-size="14">lsp_analyzer</text>
+    <rect x="340" y="55" width="210" height="100" rx="10" fill="#e9f4ec" stroke="#4a7956" stroke-width="2" />
+    <text x="445" y="88" font-size="15">source_info_processor</text><text x="445" y="112" font-size="14">collects semantic tokens</text><text x="445" y="135" font-size="13">during analysis</text>
+    <rect x="660" y="55" width="210" height="90" rx="10" fill="#e9f4ec" stroke="#4a7956" stroke-width="2" />
+    <text x="765" y="91" font-size="15">Workspace results</text><text x="765" y="115" font-size="14">store tokens for the file</text>
+    <rect x="30" y="260" width="200" height="80" rx="10" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
+    <text x="130" y="293" font-size="15">LSP client</text><text x="130" y="316" font-size="13">full semantic-token request</text>
+    <rect x="340" y="250" width="210" height="100" rx="10" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
+    <text x="445" y="283" font-size="15">LSP feature</text><text x="445" y="307" font-size="13">textDocument/semanticTokens/full</text><text x="445" y="330" font-size="13">encodes the response</text>
+    <rect x="660" y="250" width="210" height="100" rx="10" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
+    <text x="765" y="283" font-size="15">workspace_manager</text><text x="765" y="307" font-size="13">semantic_tokens query</text><text x="765" y="330" font-size="13">reads stored analysis</text>
+    <rect x="980" y="260" width="190" height="80" rx="10" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
+    <text x="1075" y="293" font-size="15">LSP token response</text><text x="1075" y="316" font-size="13">returned to the client</text>
+    <text x="480" y="210" font-size="13" fill="#45617c">query reads tokens produced during analysis</text>
+    <text x="600" y="382" font-size="13" fill="#45617c">semantic-token response</text>
+  </g>
+</svg>
