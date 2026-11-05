@@ -27,8 +27,5 @@
     <text x="1095" y="88" font-size="16">Analyzer task</text><text x="1095" y="111" font-size="14">processes HLASM source</text><text x="1095" y="133" font-size="14">and updates context</text>
     <rect x="1010" y="245" width="170" height="80" rx="10" fill="#f1f5fb" stroke="#45617c" stroke-width="2" />
     <text x="1095" y="278" font-size="15">HLASM context</text><text x="1095" y="301" font-size="14">stack, scopes, variables</text>
-    <text x="600" y="385" font-size="13" fill="#45617c">The debugger uses statement_analyzer callbacks to pause and step,</text>
-    <text x="600" y="409" font-size="13" fill="#45617c">and exposes the current context through DAP inspection requests.</text>
-    <text x="600" y="450" font-size="13" fill="#45617c">DAP configuration comes through debugger_configuration_provider.</text>
-  </g>
+    </g>
 </svg>

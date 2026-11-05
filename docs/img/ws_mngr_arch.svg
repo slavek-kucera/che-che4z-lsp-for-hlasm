@@ -27,8 +27,6 @@
     <text x="855" y="362" font-size="15">parse_lib_provider</text><text x="855" y="386" font-size="13">resolves COPY and macros</text>
     <rect x="985" y="330" width="100" height="80" rx="10" fill="#f8f4e8" stroke="#9a7a37" stroke-width="2" />
     <text x="1035" y="358" font-size="13">Configured</text><text x="1035" y="378" font-size="13">libraries and</text><text x="1035" y="398" font-size="13">file providers</text>
-    <text x="560" y="468" font-size="13" fill="#45617c">External file responses can suspend and resume queued work.</text>
-    <text x="735" y="205" font-size="13" fill="#45617c">per-file analysis and stored results</text>
-    <text x="1020" y="318" font-size="13" fill="#45617c">dependency lookup</text>
-  </g>
+   <text x="800" y="190" font-size="13" fill="#45617c">files, dependencies, analysis results</text>
+ </g>
 </svg>
