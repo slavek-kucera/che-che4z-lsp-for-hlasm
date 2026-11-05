@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590">
+  <title>Current HLASM language-support architecture</title>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#45617c" /></marker>
+    <marker id="arrow-rev" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 Z" fill="#45617c" /></marker>
+  </defs>
+  <rect width="1200" height="590" fill="#ffffff" />
+  <g fill="none" stroke="#45617c" stroke-width="2" marker-start="url(#arrow-rev)" marker-end="url(#arrow)">
+    <path d="M180 95 H245" />
+    <path d="M435 95 H500" />
+    <path d="M600 145 V205 H420 V240" marker-start="none" />
+    <path d="M600 145 V205 H765 V240" marker-start="none" />
+    <path d="M700 95 H1040 V240" marker-start="none" />
+    <path d="M420 320 V390" />
+    <path d="M535 435 H630" />
+    <path d="M830 435 H925" />
+    <path d="M765 320 V345 H1165 V435 H1155" marker-start="none" />
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#18324b">
+    <g>
+      <rect x="25" y="55" width="155" height="80" rx="10" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
+      <text x="102" y="89" font-size="17">VS Code</text><text x="102" y="112" font-size="14">extension</text>
+    </g>
+    <g>
+      <rect x="245" y="55" width="190" height="80" rx="10" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
+      <text x="340" y="89" font-size="16">Native or web</text><text x="340" y="112" font-size="14">server transport</text>
+    </g>
+    <g>
+      <rect x="500" y="45" width="200" height="100" rx="10" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
+      <text x="600" y="78" font-size="16">Server I/O loop</text><text x="600" y="101" font-size="15">message_router</text><text x="600" y="124" font-size="13">routes LSP, DAP, and services</text>
+    </g>
+    <g>
+      <rect x="315" y="240" width="210" height="80" rx="10" fill="#f1f5fb" stroke="#45617c" stroke-width="2" />
+      <text x="420" y="273" font-size="16">LSP server</text><text x="420" y="296" font-size="14">queue, worker, features</text>
+    </g>
+    <g>
+      <rect x="660" y="240" width="210" height="80" rx="10" fill="#f1f5fb" stroke="#45617c" stroke-width="2" />
+      <text x="765" y="273" font-size="16">DAP sessions</text><text x="765" y="296" font-size="14">one queue and worker per session</text>
+    </g>
+    <g>
+      <rect x="925" y="240" width="230" height="80" rx="10" fill="#f8f4e8" stroke="#9a7a37" stroke-width="2" />
+      <text x="1040" y="273" font-size="15">External-file and</text><text x="1040" y="296" font-size="15">virtual-file services</text>
+    </g>
+    <g>
+      <rect x="315" y="390" width="220" height="90" rx="10" fill="#e9f4ec" stroke="#4a7956" stroke-width="2" />
+      <text x="425" y="424" font-size="16">workspace_manager</text><text x="425" y="448" font-size="14">workspace coordination</text>
+    </g>
+    <g>
+      <rect x="630" y="390" width="200" height="90" rx="10" fill="#e9f4ec" stroke="#4a7956" stroke-width="2" />
+      <text x="730" y="424" font-size="16">Workspace state</text><text x="730" y="448" font-size="14">files, configuration, results</text>
+    </g>
+    <g>
+      <rect x="925" y="390" width="230" height="90" rx="10" fill="#e9f4ec" stroke="#4a7956" stroke-width="2" />
+      <text x="1040" y="424" font-size="16">HLASM analysis</text><text x="1040" y="448" font-size="14">analyzer and processing pipeline</text>
+    </g>
+    <text x="730" y="520" font-size="13" fill="#45617c">workspace and debugger use parser-library analysis</text>
+  </g>
+</svg>

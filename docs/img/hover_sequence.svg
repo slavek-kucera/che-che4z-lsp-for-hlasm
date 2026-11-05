@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+  <title>Hover request through the current language-server architecture</title>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#45617c" /></marker><marker id="arrow-rev" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 Z" fill="#45617c" /></marker></defs>
+  <rect width="1120" height="620" fill="#ffffff" />
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#18324b" font-size="14">
+    <text x="80" y="35">LSP client</text><text x="260" y="35">I/O and router</text><text x="445" y="35">LSP worker</text><text x="625" y="35">LSP feature</text><text x="830" y="35">workspace_manager</text><text x="1030" y="35">Workspace</text>
+  </g>
+  <g stroke="#a8b7c6" stroke-width="1.5" stroke-dasharray="5 5">
+    <path d="M80 50 V585"/><path d="M260 50 V585"/><path d="M445 50 V585"/><path d="M625 50 V585"/><path d="M830 50 V585"/><path d="M1030 50 V585"/>
+  </g>
+  <g fill="none" stroke="#45617c" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M80 90 H260"/><path d="M260 145 H445"/><path d="M445 200 H625"/><path d="M625 255 H830"/><path d="M830 310 H1030"/>
+    <path d="M1030 365 H830" marker-end="url(#arrow-rev)"/><path d="M830 420 H625" marker-end="url(#arrow-rev)"/><path d="M625 475 H445" marker-end="url(#arrow-rev)"/><path d="M445 530 H260" marker-end="url(#arrow-rev)"/><path d="M260 575 H80" marker-end="url(#arrow-rev)"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#263b4d" font-size="13">
+    <text x="170" y="72" text-anchor="middle">textDocument/hover</text>
+    <text x="352" y="127" text-anchor="middle">route and enqueue</text>
+    <text x="535" y="182" text-anchor="middle">dispatch request</text>
+    <text x="728" y="237" text-anchor="middle">hover(uri, position, response)</text>
+    <text x="930" y="292" text-anchor="middle">queue query; finish prior analysis</text>
+    <text x="930" y="347" text-anchor="middle">hover from latest analysis results</text>
+    <text x="728" y="402" text-anchor="middle">provide hover result</text>
+    <text x="535" y="457" text-anchor="middle">serialize response</text>
+    <text x="352" y="512" text-anchor="middle">route output</text>
+    <text x="170" y="557" text-anchor="middle">hover response</text>
+  </g>
+</svg>
