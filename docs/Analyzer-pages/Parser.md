@@ -18,6 +18,6 @@ The parser uses a range provider to preserve source locations when parsing extra
 
 ## Operand representations
 
-Parsed operands use different semantic structures for each processing format. Machine operands derive directly from `operand`; assembler operands derive from `evaluable_operand`. Other structures represent model, data-definition, conditional-assembly, macro, and empty operands. See `parser_library/src/semantics/operand_impls.h`.
+Parsed operands use different semantic structures for each processing format. Machine and assembler operands derive directly from `operand`; assembler operands share dependency checking and value conversion through `assembler_operand`. Other structures represent model, data-definition, conditional-assembly, macro, and empty operands. See `parser_library/src/semantics/operand_impls.h`.
 
 <img src="img/operand_arch.svg" alt="Current semantic operand type hierarchy." />

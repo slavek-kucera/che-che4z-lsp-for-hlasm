@@ -1,58 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="550" viewBox="0 0 1360 550">
+<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="620" viewBox="0 0 1780 620">
   <title>Current semantic operand type hierarchy</title>
   <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#45617c" /></marker></defs>
-  <rect width="1360" height="550" fill="#ffffff" />
+  <rect width="1780" height="620" fill="#ffffff" />
   <g fill="none" stroke="#45617c" stroke-width="1.8" marker-end="url(#arrow)">
-    <path d="M620 75 H160 V135" />
-    <path d="M620 75 H340 V135" />
-    <path d="M620 75 H520 V135" />
-    <path d="M700 75 V135" />
-    <path d="M780 75 H880 V135" />
-    <path d="M780 75 H1060 V135" />
-    <path d="M780 75 H1240 V135" />
-    <path d="M620 190 V255 H360" />
-    <path d="M800 190 H725 V210" />
-    <path d="M960 190 H895 V210" />
-    <path d="M1060 190 V300" />
-    <path d="M1140 190 V237.5 H1160" />
-    <path d="M1140 190 V327.5 H1160" />
-    <path d="M1140 190 V417.5 H1160" />
-    <path d="M200 280 H110 V460" />
-    <path d="M300 280 V460" />
-    <path d="M360 280 H490 V460" />
-    <path d="M360 280 H680 V460" />
-    <path d="M360 280 H870 V460" />
+    <path d="M810 75 H95 V135" />
+    <path d="M810 75 H255 V135" />
+    <path d="M810 75 H420 V135" />
+    <path d="M810 75 H800 V135" />
+    <path d="M970 75 H1170 V135" />
+    <path d="M970 75 H1515 V135" />
+    <path d="M970 75 H1675 V135" />
+    <path d="M420 190 V277.5 H530" />
+    <path d="M420 190 V347.5 H530" />
+    <path d="M420 190 V417.5 H530" />
+    <path d="M420 190 V487.5 H530" />
+    <path d="M420 190 V557.5 H530" />
+    <path d="M800 190 V277.5 H900" />
+    <path d="M800 190 V357.5 H900" />
+    <path d="M1170 190 V277.5 H1270" />
+    <path d="M1170 190 V347.5 H1270" />
+    <path d="M1170 190 V417.5 H1270" />
+    <path d="M1170 190 V487.5 H1270" />
   </g>
   <g font-family="Arial, sans-serif" text-anchor="middle" fill="#18324b">
-    <rect x="620" y="25" width="160" height="50" rx="8" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
-    <text x="700" y="56" font-size="17">operand</text>
+    <rect x="810" y="25" width="160" height="50" rx="8" fill="#eaf2f8" stroke="#45617c" stroke-width="2" />
+    <text x="890" y="56" font-size="17">operand</text>
     <g fill="#f1f5fb" stroke="#45617c" stroke-width="1.6">
-      <rect x="80" y="135" width="160" height="55" rx="7" /><rect x="260" y="135" width="160" height="55" rx="7" />
-      <rect x="440" y="135" width="160" height="55" rx="7" /><rect x="620" y="135" width="160" height="55" rx="7" />
-      <rect x="800" y="135" width="160" height="55" rx="7" /><rect x="980" y="135" width="160" height="55" rx="7" />
-      <rect x="1160" y="135" width="160" height="55" rx="7" />
+      <rect x="20" y="135" width="150" height="55" rx="7" />
+      <rect x="180" y="135" width="150" height="55" rx="7" />
+      <rect x="720" y="135" width="160" height="55" rx="7" />
+      <rect x="1090" y="135" width="160" height="55" rx="7" />
+      <rect x="1440" y="135" width="150" height="55" rx="7" />
+      <rect x="1600" y="135" width="150" height="55" rx="7" />
     </g>
-    <text x="160" y="169" font-size="13">empty_operand</text><text x="340" y="169" font-size="13">model_operand</text>
-    <text x="520" y="169" font-size="13">machine_operand</text><text x="700" y="169" font-size="13">evaluable_operand</text>
-    <text x="880" y="169" font-size="13">data_def_operand</text><text x="1060" y="169" font-size="13">ca_operand</text>
-    <text x="1240" y="169" font-size="13">macro_operand</text>
-    <rect x="200" y="230" width="160" height="50" rx="7" fill="#e9f4ec" stroke="#4a7956" stroke-width="1.6" />
-    <text x="280" y="260" font-size="14">assembler_operand</text>
+    <rect x="340" y="135" width="160" height="55" rx="7" fill="#e9f4ec" stroke="#4a7956" stroke-width="1.6" />
+    <text x="95" y="169" font-size="12">empty_operand</text>
+    <text x="255" y="169" font-size="12">model_operand</text>
+    <text x="420" y="169" font-size="12">assembler_operand</text>
+    <text x="800" y="169" font-size="12">data_def_operand</text>
+    <text x="1170" y="169" font-size="12">ca_operand</text>
+    <text x="1515" y="169" font-size="12">machine_operand</text>
+    <text x="1675" y="169" font-size="12">macro_operand</text>
     <g fill="#ffffff" stroke="#9a7a37" stroke-width="1.4">
-    <rect x="650" y="210" width="150" height="55" rx="7" /><rect x="820" y="210" width="150" height="55" rx="7" />
-    <rect x="985" y="300" width="150" height="55" rx="7" />
-      <rect x="1160" y="210" width="150" height="55" rx="7" /><rect x="1160" y="300" width="150" height="55" rx="7" />
-      <rect x="1160" y="390" width="150" height="55" rx="7" />
-      <rect x="20" y="460" width="180" height="55" rx="7" /><rect x="210" y="460" width="180" height="55" rx="7" />
-      <rect x="400" y="460" width="180" height="55" rx="7" /><rect x="590" y="460" width="180" height="55" rx="7" />
-      <rect x="780" y="460" width="180" height="55" rx="7" />
+      <rect x="530" y="250" width="180" height="55" rx="7" />
+      <rect x="530" y="320" width="180" height="55" rx="7" />
+      <rect x="530" y="390" width="180" height="55" rx="7" />
+      <rect x="530" y="460" width="180" height="55" rx="7" />
+      <rect x="530" y="530" width="180" height="55" rx="7" />
+      <rect x="900" y="250" width="170" height="55" rx="7" />
+      <rect x="900" y="330" width="170" height="55" rx="7" />
+      <rect x="1270" y="250" width="140" height="55" rx="7" />
+      <rect x="1270" y="320" width="140" height="55" rx="7" />
+      <rect x="1270" y="390" width="140" height="55" rx="7" />
+      <rect x="1270" y="460" width="140" height="55" rx="7" />
     </g>
-    <text x="725" y="233" font-size="10">data_def_operand_shared</text><text x="895" y="233" font-size="10">data_def_operand_inline</text>
-    <text x="1060" y="333" font-size="11">var_ca_operand</text><text x="1235" y="243" font-size="11">expr_ca_operand</text>
-    <text x="1235" y="333" font-size="11">seq_ca_operand</text><text x="1235" y="423" font-size="11">branch_ca_operand</text>
-    <text x="110" y="493" font-size="11">expr_assembler_operand</text><text x="300" y="493" font-size="11">using_instr_assembler_operand</text>
-    <text x="490" y="493" font-size="11">complex_assembler_operand</text><text x="680" y="493" font-size="11">string_assembler_operand</text>
-    <text x="870" y="493" font-size="11">text_assembler_operand</text>
-
+    <text x="620" y="283" font-size="10">expr_assembler_operand</text>
+    <text x="620" y="353" font-size="9">using_instr_assembler_operand</text>
+    <text x="620" y="423" font-size="10">complex_assembler_operand</text>
+    <text x="620" y="493" font-size="10">string_assembler_operand</text>
+    <text x="620" y="563" font-size="10">text_assembler_operand</text>
+    <text x="985" y="283" font-size="10">data_def_operand_shared</text>
+    <text x="985" y="363" font-size="10">data_def_operand_inline</text>
+    <text x="1340" y="283" font-size="11">var_ca_operand</text>
+    <text x="1340" y="353" font-size="11">expr_ca_operand</text>
+    <text x="1340" y="423" font-size="11">seq_ca_operand</text>
+    <text x="1340" y="493" font-size="11">branch_ca_operand</text>
   </g>
 </svg>
