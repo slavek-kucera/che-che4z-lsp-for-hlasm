@@ -41,10 +41,14 @@ empty_operand::empty_operand(const range& operand_range)
 
 void empty_operand::apply(operand_visitor& visitor) const { visitor.visit(*this); }
 
-model_operand::model_operand(concat_chain chain, std::vector<size_t> line_limits, const range& operand_range)
+model_operand::model_operand(concat_chain chain,
+    std::vector<source_line_layout> line_layout,
+    size_t line_layout_base_line,
+    const range& operand_range)
     : operand(operand_type::MODEL, operand_range)
     , chain(std::move(chain))
-    , line_limits(std::move(line_limits))
+    , line_layout(std::move(line_layout))
+    , line_layout_base_line(line_layout_base_line)
 {}
 
 void model_operand::apply(operand_visitor& visitor) const { visitor.visit(*this); }

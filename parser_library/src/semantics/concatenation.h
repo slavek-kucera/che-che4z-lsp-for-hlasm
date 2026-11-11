@@ -24,6 +24,7 @@
 #include "context/id_index.h"
 #include "diagnostic_consumer.h"
 #include "range.h"
+#include "source_line_layout.h"
 #include "utils/intconv.h"
 
 // this file is a composition of structures that create concat_chain
@@ -128,10 +129,11 @@ struct concatenation_point
     static std::string evaluate(concat_chain::const_iterator begin,
         concat_chain::const_iterator end,
         const expressions::evaluation_context& eval_ctx);
-    static std::pair<std::string, std::vector<std::pair<std::pair<size_t, bool>, range>>> evaluate_with_range_map(
-        const concat_chain& chain,
+    using range_map_entry = std::pair<std::pair<size_t, bool>, range>;
+
+    static std::pair<std::string, std::vector<range_map_entry>> evaluate_with_range_map(const concat_chain& chain,
         const size_t initial_line,
-        std::span<const size_t> line_limits,
+        std::span<const source_line_layout> line_layout,
         const expressions::evaluation_context& eval_ctx);
 
     void resolve(diagnostic_op_consumer& diag) const;

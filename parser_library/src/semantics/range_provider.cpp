@@ -47,9 +47,18 @@ range range_provider::adjust_range(range r) const noexcept
 
 position range_provider::adjust_model_position(position pos, bool end) const noexcept
 {
-    const auto& [d, r] = *std::prev(std::find_if(std::next(model_substitutions.begin()),
-        model_substitutions.end(),
-        [pos, end](const auto& s) { return pos.column < s.first.first + end; }));
+    const auto first = std::next(model_substitutions.begin());
+    const auto match = end
+        ? std::lower_bound(first,
+              model_substitutions.end(),
+              pos.column,
+              [](const range_map_entry& entry, size_t column) { return entry.first.first < column; })
+        : std::upper_bound(
+              first, model_substitutions.end(), pos.column, [](size_t column, const range_map_entry& entry) {
+                  return column < entry.first.first;
+              });
+    const auto selected = match == first ? model_substitutions.begin() : std::prev(match);
+    const auto& [d, r] = *selected;
     const auto& [column, var] = d;
     if (var)
         return end ? r.end : r.start;
@@ -69,11 +78,15 @@ range_provider::range_provider(range original_range, adjusting_state state)
     , state(state)
 {}
 
-range_provider::range_provider(std::span<const std::pair<std::pair<size_t, bool>, range>> ms)
+range_provider::range_provider(
+    std::span<const range_map_entry> ms, std::span<const source_line_layout> line_layout, size_t line_layout_base)
     : model_substitutions(ms)
+    , model_line_layout(line_layout)
+    , model_line_layout_base(line_layout_base)
     , state(adjusting_state::MODEL_REPARSE)
 {
     assert(!model_substitutions.empty());
+    assert(!model_line_layout.empty());
 }
 
 range_provider::range_provider()

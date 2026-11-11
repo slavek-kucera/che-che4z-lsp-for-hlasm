@@ -13,8 +13,10 @@
  */
 
 #include <algorithm>
+#include <array>
 #include <ostream>
 #include <string>
+#include <vector>
 
 #include "gtest/gtest.h"
 
@@ -25,6 +27,7 @@
 #include "preprocessor_options.h"
 #include "protocol.h"
 #include "semantics/highlighting_info.h"
+#include "semantics/range_provider.h"
 #include "utils/resource_location.h"
 
 using namespace hlasm_plugin::parser_library;
@@ -57,6 +60,59 @@ TEST(highlighting, simple)
         token_info({ { 0, 6 }, { 0, 7 } }, hl_scopes::number) };
 
     EXPECT_EQ(tokens, expected);
+}
+
+TEST(highlighting, model_range_map_streams_source_line_fragments)
+{
+    using range_map_entry = range_provider::range_map_entry;
+    const range_map_entry mappings[] = {
+        { { 0, false }, range({ 10, 5 }, { 10, 7 }) },
+        { { 2, true }, range({ 10, 18 }, { 11, 22 }) },
+        { { 4, false }, range({ 11, 30 }, { 11, 32 }) },
+    };
+    const std::array source_layout = { source_line_layout { 0, 20 }, source_line_layout { 16, 40 } };
+    range_provider provider(mappings, source_layout, 10);
+    std::vector<range> fragments;
+    const auto collect_fragment = [&fragments](range fragment) { fragments.push_back(fragment); };
+
+    const auto mapped = provider.adjust_range_and_visit_highlight_fragments(
+        range({ 0, 1 }, { 0, 5 }), source_layout, 10, collect_fragment);
+
+    EXPECT_EQ(mapped, range({ 10, 6 }, { 11, 31 }));
+    EXPECT_EQ(fragments,
+        (std::vector<range> { range({ 10, 6 }, { 10, 7 }),
+            range({ 10, 18 }, { 10, 20 }),
+            range({ 11, 16 }, { 11, 22 }),
+            range({ 11, 30 }, { 11, 31 }) }));
+
+    fragments.clear();
+    const auto single_fragment = provider.adjust_range_and_visit_highlight_fragments(
+        range({ 0, 0 }, { 0, 1 }), source_layout, 10, collect_fragment);
+    EXPECT_EQ(single_fragment, range({ 10, 5 }, { 10, 6 }));
+    EXPECT_EQ(fragments, (std::vector<range> { range({ 10, 5 }, { 10, 6 }) }));
+
+    const range_map_entry single_mapping[] = { { { 0, false }, range({ 20, 4 }, { 20, 6 }) } };
+    const std::array single_layout = { source_line_layout { 0, 6 } };
+    range_provider single_provider(single_mapping, single_layout, 20);
+    fragments.clear();
+    const auto single_mapping_range = single_provider.adjust_range_and_visit_highlight_fragments(
+        range({ 0, 0 }, { 0, 2 }), single_layout, 20, collect_fragment);
+    EXPECT_EQ(single_mapping_range, range({ 20, 4 }, { 20, 6 }));
+    EXPECT_EQ(fragments, (std::vector<range> { range({ 20, 4 }, { 20, 6 }) }));
+
+    const range_map_entry duplicate_offsets[] = {
+        { { 0, false }, range({ 30, 0 }, { 30, 1 }) },
+        { { 1, false }, range({ 30, 1 }, { 30, 1 }) },
+        { { 1, true }, range({ 30, 10 }, { 30, 12 }) },
+        { { 1, false }, range({ 30, 20 }, { 30, 22 }) },
+    };
+    const std::array duplicate_layout = { source_line_layout { 0, 22 } };
+    range_provider duplicate_provider(duplicate_offsets, duplicate_layout, 30);
+    fragments.clear();
+    const auto duplicate_range = duplicate_provider.adjust_range_and_visit_highlight_fragments(
+        range({ 0, 0 }, { 0, 3 }), duplicate_layout, 30, collect_fragment);
+    EXPECT_EQ(duplicate_range, range({ 30, 0 }, { 30, 22 }));
+    EXPECT_EQ(fragments, (std::vector<range> { range({ 30, 0 }, { 30, 1 }), range({ 30, 20 }, { 30, 22 }) }));
 }
 
 TEST(highlighting, mach_noop)

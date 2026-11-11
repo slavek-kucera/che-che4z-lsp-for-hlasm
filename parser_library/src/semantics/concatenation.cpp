@@ -30,7 +30,7 @@ struct concatenation_point_evaluator
     std::string& result;
     const expressions::evaluation_context& eval_ctx;
     size_t initial_line {};
-    std::span<const size_t> line_limits = {};
+    std::span<const source_line_layout> line_layout = {};
 
     std::vector<std::pair<std::pair<size_t, bool>, range>> ranges = {};
     bool was_var = false;
@@ -60,7 +60,7 @@ struct concatenation_point_evaluator
         auto c = v.conc_range.start.column;
         while (!p.empty() && l < le)
         {
-            const auto limit = line_limits[l];
+            const auto limit = line_layout[l].end_column;
             auto fits = limit - c;
             p = utils::skip_chars_utf16(p, fits);
             const range next_range(position(initial_line + l, c), position(initial_line + l, limit));
@@ -68,7 +68,7 @@ struct concatenation_point_evaluator
             utf16_offset += fits;
 
             ++l;
-            c = 15; // TODO: continuation
+            c = line_layout[l].start_column;
         }
         const range last_range(position(v.conc_range.end.line, c), v.conc_range.end);
         ranges.emplace_back(std::pair(utf16_offset, false), last_range);
@@ -142,16 +142,16 @@ std::string concatenation_point::evaluate(concat_chain::const_iterator begin,
 
     return ret;
 }
-std::pair<std::string, std::vector<std::pair<std::pair<size_t, bool>, range>>>
-concatenation_point::evaluate_with_range_map(const concat_chain& chain,
+std::pair<std::string, std::vector<concatenation_point::range_map_entry>> concatenation_point::evaluate_with_range_map(
+    const concat_chain& chain,
     const size_t initial_line,
-    std::span<const size_t> line_limits,
+    std::span<const source_line_layout> line_layout,
     const expressions::evaluation_context& eval_ctx)
 {
     std::string ret;
-    concatenation_point_evaluator<true> evaluator { ret, eval_ctx, initial_line, line_limits };
+    concatenation_point_evaluator<true> evaluator { ret, eval_ctx, initial_line, line_layout };
     // the size estimate is not exact here
-    evaluator.ranges.reserve(chain.size() + line_limits.size());
+    evaluator.ranges.reserve(chain.size() + line_layout.size());
 
     for (const auto& [value] : chain)
         std::visit(evaluator, value);

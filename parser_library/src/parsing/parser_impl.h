@@ -24,6 +24,7 @@
 #include "lexing/logical_line.h"
 #include "semantics/collector.h"
 #include "semantics/range_provider.h"
+#include "semantics/source_line_layout.h"
 
 namespace hlasm_plugin::parser_library::context {
 class hlasm_context;
@@ -65,11 +66,13 @@ class parser_holder
     diagnostic_op_consumer* diagnostic_collector = nullptr;
     semantics::range_provider range_prov;
     std::optional<processing::processing_status> proc_status;
-    size_t cont = 15;
 
     std::vector<char8_t> input;
     std::vector<size_t> newlines;
-    std::vector<size_t> line_limits;
+    // Source geometry for each parser input line. Continued-line start columns
+    // are carried in the byte following the EOL marker.
+    std::vector<semantics::source_line_layout> line_layout;
+    size_t line_layout_base_line = 0;
 
     struct input_state_t
     {

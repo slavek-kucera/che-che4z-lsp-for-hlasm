@@ -194,7 +194,7 @@ TEST(parser, invalid_macro_param_alternative)
     diagnostic_op_consumer_container diag_container;
 
     range r(position(0, 3), position(0, 16));
-    std::string input = "op1,   remark                                                       \xff"
+    std::string input = "op1,   remark                                                       \xff\x0f"
                         "(";
     auto [op, rem, lit] = parse_model(input, r, false, &diag_container, processing_form::MAC);
 

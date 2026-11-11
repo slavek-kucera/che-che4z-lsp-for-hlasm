@@ -93,7 +93,7 @@ bool access_mac_op(macro_operand* o)
 TEST(operand, access_operand)
 {
     // model operand
-    model_operand mo({}, {}, range());
+    model_operand mo({}, {}, 0, range());
     EXPECT_TRUE(access_op(operand_type::MODEL, &mo));
 
     // machine operand

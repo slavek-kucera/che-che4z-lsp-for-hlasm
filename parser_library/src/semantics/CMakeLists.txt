@@ -22,6 +22,7 @@ target_sources(parser_library PRIVATE
     operand_visitor.h
     range_provider.cpp
     range_provider.h
+    source_line_layout.h
     source_info_processor.cpp
     source_info_processor.h
     statement.cpp
