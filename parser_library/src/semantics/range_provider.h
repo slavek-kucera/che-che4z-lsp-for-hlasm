@@ -45,6 +45,9 @@ public:
     explicit range_provider();
 
     [[nodiscard]] range adjust_range(range r) const noexcept;
+    // Returns the first source-line slice and advances the remaining mapped range.
+    [[nodiscard]] static range take_line_range(
+        range& remaining, size_t continuation_column, size_t continue_column) noexcept;
     [[nodiscard]] const range& get_original_range() const noexcept { return original_range; }
 };
 

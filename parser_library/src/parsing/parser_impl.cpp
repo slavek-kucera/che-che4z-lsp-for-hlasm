@@ -41,6 +41,7 @@
 #include "expressions/mach_expr_visitor.h"
 #include "expressions/mach_expression.h"
 #include "expressions/nominal_value.h"
+#include "lexing/logical_line.h"
 #include "lexing/string_with_newlines.h"
 #include "processing/op_code.h"
 #include "semantics/operand.h"
@@ -941,7 +942,18 @@ void parser2::syntax_error_or_eof() const
         add_diagnostic(diagnostic_op::error_S0002);
 }
 
-void parser2::add_hl_symbol(const range& r, hl_scopes s) { holder->collector.add_hl_symbol(token_info(r, s)); }
+void parser2::add_hl_symbol(const range& r, hl_scopes s)
+{
+    auto remaining = r;
+    while (remaining.start.line < remaining.end.line)
+    {
+        const auto line_range = semantics::range_provider::take_line_range(
+            remaining, lexing::default_ictl.end, holder->cont);
+        holder->collector.add_hl_symbol(token_info(line_range, s));
+    }
+
+    holder->collector.add_hl_symbol(token_info(remaining, s));
+}
 
 range parser2::add_hl_symbol(const parser_position& start, hl_scopes s) { return add_hl_symbol(start, cur_pos(), s); }
 

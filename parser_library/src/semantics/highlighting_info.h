@@ -24,15 +24,10 @@ namespace hlasm_plugin::parser_library::semantics {
 // vector of tokens
 using lines_info = std::vector<token_info>;
 
-// representation about the changes in continuation
+// positions of continuation tokens
 struct continuation_info
 {
-    // end of line position
-    // might vary thanks to DBCS for each line
     std::vector<position> continuation_positions;
-    // continue and continuation columns might very thanks to ICTL
-    size_t continue_column = 15;
-    size_t continuation_column = 71;
 };
 
 // representation of the information related to the server-side highlighting

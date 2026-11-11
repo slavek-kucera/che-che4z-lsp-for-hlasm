@@ -18,10 +18,28 @@
 
 #include "lexing/logical_line.h"
 #include "protocol.h"
+#include "semantics/range_provider.h"
 #include "semantics/source_info_processor.h"
 #include "semantics/statement.h"
 
 namespace hlasm_plugin::parser_library::processing {
+
+namespace {
+void add_line_local_highlight(semantics::source_info_processor& src_proc,
+    range r,
+    hl_scopes scope,
+    size_t continue_column)
+{
+    while (r.start.line < r.end.line)
+    {
+        const auto line_range = semantics::range_provider::take_line_range(
+            r, lexing::default_ictl.end, continue_column);
+        src_proc.add_hl_symbol(token_info(line_range, scope));
+    }
+
+    src_proc.add_hl_symbol(token_info(r, scope));
+}
+} // namespace
 
 preprocessor::line_iterator preprocessor::extract_nonempty_logical_line(
     lexing::logical_line<std::string_view::iterator>& out,
@@ -71,15 +89,15 @@ void preprocessor::do_highlighting(const semantics::preprocessor_statement_si& s
     const auto& details = stmt.m_details;
 
     if (!details.label.name.empty())
-        src_proc.add_hl_symbol(token_info(details.label.r, hl_scopes::label), continue_column);
+        add_line_local_highlight(src_proc, details.label.r, hl_scopes::label, continue_column);
 
-    src_proc.add_hl_symbol(token_info(details.instruction.nr.r, hl_scopes::instruction), continue_column);
+    add_line_local_highlight(src_proc, details.instruction.nr.r, hl_scopes::instruction, continue_column);
 
     for (const auto& operand : details.operands)
-        src_proc.add_hl_symbol(token_info(operand.r, hl_scopes::operand), continue_column);
+        add_line_local_highlight(src_proc, operand.r, hl_scopes::operand, continue_column);
 
     for (const auto& remark_r : details.remarks)
-        src_proc.add_hl_symbol(token_info(remark_r, hl_scopes::remark), continue_column);
+        add_line_local_highlight(src_proc, remark_r, hl_scopes::remark, continue_column);
 }
 
 void preprocessor::do_highlighting(const semantics::preprocessor_statement_si& stmt,

@@ -28,13 +28,11 @@ class source_info_processor
 public:
     explicit source_info_processor(bool collect_hl_info);
 
-    // takes vector of highlighting symbols and processes them into highlighting info for further propagation
+    // takes line-local highlighting symbols for further propagation
     void process_hl_symbols(std::span<const token_info> symbols);
-    void process_hl_symbols(std::span<const token_info> symbols, size_t continue_column);
 
     // add one hl symbol to the highlighting info
     void add_hl_symbol(const token_info& symbol);
-    void add_hl_symbol(const token_info& symbol, size_t continue_column);
 
     lines_info take_semantic_tokens();
 

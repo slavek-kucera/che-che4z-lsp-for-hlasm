@@ -45,6 +45,15 @@ range range_provider::adjust_range(range r) const noexcept
     }
 }
 
+range range_provider::take_line_range(range& remaining, size_t continuation_column, size_t continue_column) noexcept
+{
+    assert(remaining.start.line < remaining.end.line);
+
+    const auto result = range(remaining.start, position(remaining.start.line, continuation_column));
+    remaining.start = position(remaining.start.line + 1, continue_column);
+    return result;
+}
+
 position range_provider::adjust_model_position(position pos, bool end) const noexcept
 {
     const auto& [d, r] = *std::prev(std::find_if(std::next(model_substitutions.begin()),

@@ -14,6 +14,9 @@
 
 #include "collector.h"
 
+#include "lexing/logical_line.h"
+#include "semantics/range_provider.h"
+
 #include <stdexcept>
 
 #include "expressions/data_definition.h"
@@ -156,7 +159,16 @@ void collector::add_operand_remark_hl_symbols()
     if (rem_)
     {
         for (const auto& remark : current_remarks().value)
-            add_hl_symbol(token_info(remark, hl_scopes::remark));
+        {
+            auto remaining = remark;
+            while (remaining.start.line < remaining.end.line)
+            {
+                const auto line_range = range_provider::take_line_range(
+                    remaining, lexing::default_ictl.end, lexing::default_ictl.continuation - 1);
+                add_hl_symbol(token_info(line_range, hl_scopes::remark));
+            }
+            add_hl_symbol(token_info(remaining, hl_scopes::remark));
+        }
     }
 }
 
