@@ -194,7 +194,6 @@ void parser_holder::reset(position file_offset, size_t logical_column, bool proc
     input_state.last = &input.back();
 
     assert(line_layout.size() == newlines.size());
-    collector.set_source_line_geometry(line_layout, line_layout_base_line, range_prov);
 }
 
 char_substitution parser_holder::reset(

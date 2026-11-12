@@ -14,13 +14,13 @@
 
 #include "collector.h"
 
+#include <cassert>
 #include <stdexcept>
 
 #include "expressions/data_definition.h"
 #include "lexing/logical_line.h"
 #include "operand_impls.h"
 #include "processing/statement.h"
-#include "semantics/range_provider.h"
 
 using namespace hlasm_plugin::parser_library;
 using namespace hlasm_plugin::parser_library::semantics;
@@ -153,36 +153,16 @@ void collector::add_hl_symbol(token_info symbol) { hl_symbols_.push_back(std::mo
 
 void collector::clear_hl_symbols() { hl_symbols_.clear(); }
 
-void collector::set_source_line_geometry(
-    std::span<const source_line_layout> line_layout, size_t line_layout_base, const range_provider& provider)
-{
-    source_line_layout_ = line_layout;
-    source_line_layout_base_ = line_layout_base;
-    source_range_provider_ = &provider;
-}
-
 void collector::add_operand_remark_hl_symbols()
 {
-    if (rem_)
-    {
-        for (const auto& remark : current_remarks().value)
-        {
-            auto remaining = remark;
-            while (remaining.start.line < remaining.end.line)
-            {
-                const auto line_range = source_range_provider_
-                    ? source_range_provider_->take_line_range(remaining, source_line_layout_, source_line_layout_base_)
-                    : range_provider::take_line_range(
-                          remaining, lexing::default_ictl.end, lexing::default_ictl.continuation - 1);
-                add_hl_symbol(token_info(line_range, hl_scopes::remark));
-            }
-            add_hl_symbol(token_info(remaining, hl_scopes::remark));
-        }
-    }
+    if (!rem_)
+        return;
 
-    source_line_layout_ = {};
-    source_line_layout_base_ = 0;
-    source_range_provider_ = nullptr;
+    for (const auto& remark : current_remarks().value)
+    {
+        assert(remark.start.line == remark.end.line);
+        add_hl_symbol(token_info(remark, hl_scopes::remark));
+    }
 }
 
 void collector::append_operand_field(collector&& c)
