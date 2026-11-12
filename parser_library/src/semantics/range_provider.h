@@ -19,6 +19,7 @@
 #include <utility>
 
 #include "range.h"
+#include "source_line_layout.h"
 
 namespace hlasm_plugin::parser_library::semantics {
 
@@ -33,18 +34,36 @@ enum class adjusting_state
 // class for computing range
 class range_provider
 {
+public:
+    using range_map_entry = std::pair<std::pair<size_t, bool>, range>;
+
+private:
     range original_range;
-    std::span<const std::pair<std::pair<size_t, bool>, range>> model_substitutions;
+    std::span<const range_map_entry> model_substitutions;
+    std::span<const source_line_layout> model_line_layout;
+    size_t model_line_layout_base = 0;
     adjusting_state state;
 
     [[nodiscard]] position adjust_model_position(position pos, bool end) const noexcept;
 
 public:
     explicit range_provider(range original_field_range, adjusting_state state);
-    explicit range_provider(std::span<const std::pair<std::pair<size_t, bool>, range>> model_substitutions);
+    explicit range_provider(std::span<const range_map_entry> model_substitutions,
+        std::span<const source_line_layout> model_line_layout,
+        size_t model_line_layout_base);
     explicit range_provider();
 
     [[nodiscard]] range adjust_range(range r) const noexcept;
+    // Returns the next visible source fragment and consumes its parsed interval.
+    [[nodiscard]] bool take_highlight_fragment(range& parsed_remaining,
+        std::span<const source_line_layout> parser_line_layout,
+        size_t& parser_line_index,
+        bool& final_fragment_consumed,
+        range& source_fragment) const noexcept;
+    // Returns the first source-line slice and advances the remaining mapped range.
+    [[nodiscard]] range take_line_range(range& remaining,
+        std::span<const source_line_layout> fallback_layout,
+        size_t fallback_layout_base) const noexcept;
     // Returns the first source-line slice and advances the remaining mapped range.
     [[nodiscard]] static range take_line_range(
         range& remaining, size_t continuation_column, size_t continue_column) noexcept;

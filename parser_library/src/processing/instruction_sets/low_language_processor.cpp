@@ -137,10 +137,10 @@ low_language_processor::preprocessed_part low_language_processor::preprocess_inn
         assert(operands_ref.value.size() == 1);
         const auto* model = operands_ref.value[0]->access_model();
         auto [field, map] = concatenation_point::evaluate_with_range_map(
-            model->chain, model->operand_range.start.line, model->line_limits, eval_ctx);
+            model->chain, model->line_layout_base_line, model->line_layout, eval_ctx);
         auto [operands, _, literals] = parser.parse_operand_field(lexing::u8string_view_with_newlines(field),
             true,
-            range_provider(map),
+            range_provider(map, model->line_layout, model->line_layout_base_line),
             0,
             processing_status(stmt.format_ref(), stmt.opcode_ref()),
             diag_ctx);

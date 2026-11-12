@@ -23,10 +23,26 @@
 #include "expressions/mach_expr_visitor.h"
 #include "expressions/mach_operator.h"
 #include "instructions/instruction.h"
+#include "lexing/logical_line.h"
 #include "operand_visitor.h"
 
 namespace hlasm_plugin::parser_library::semantics {
 
+namespace {
+std::vector<source_line_layout> make_line_layout(std::vector<size_t> line_limits, const range& operand_range)
+{
+    std::vector<source_line_layout> result;
+    result.reserve(line_limits.size() + 1);
+    auto start_column = operand_range.start.column;
+    for (const auto end_column : line_limits)
+    {
+        result.push_back({ start_column, end_column });
+        start_column = lexing::default_ictl.continuation - 1;
+    }
+    result.push_back({ start_column, operand_range.end.column });
+    return result;
+}
+} // namespace
 
 //***************** operand *********************
 
@@ -41,10 +57,21 @@ empty_operand::empty_operand(const range& operand_range)
 
 void empty_operand::apply(operand_visitor& visitor) const { visitor.visit(*this); }
 
-model_operand::model_operand(concat_chain chain, std::vector<size_t> line_limits, const range& operand_range)
+model_operand::model_operand(concat_chain chain,
+    std::vector<source_line_layout> line_layout,
+    size_t line_layout_base_line,
+    const range& operand_range)
     : operand(operand_type::MODEL, operand_range)
     , chain(std::move(chain))
-    , line_limits(std::move(line_limits))
+    , line_layout(std::move(line_layout))
+    , line_layout_base_line(line_layout_base_line)
+{}
+
+model_operand::model_operand(concat_chain chain, std::vector<size_t> line_limits, const range& operand_range)
+    : model_operand(std::move(chain),
+          make_line_layout(std::move(line_limits), operand_range),
+          operand_range.start.line,
+          operand_range)
 {}
 
 void model_operand::apply(operand_visitor& visitor) const { visitor.visit(*this); }

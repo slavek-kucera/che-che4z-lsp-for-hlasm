@@ -20,6 +20,7 @@
 
 #include "processing/op_code.h"
 #include "protocol.h"
+#include "source_line_layout.h"
 #include "statement.h"
 
 namespace hlasm_plugin::parser_library::expressions {
@@ -27,6 +28,8 @@ struct data_definition;
 } // namespace hlasm_plugin::parser_library::expressions
 
 namespace hlasm_plugin::parser_library::semantics {
+
+class range_provider;
 
 // class containing methods for collecting parsed statement fields
 class collector
@@ -62,6 +65,8 @@ public:
 
     void add_hl_symbol(token_info symbol);
     void clear_hl_symbols();
+    void set_source_line_geometry(
+        std::span<const source_line_layout> line_layout, size_t line_layout_base, const range_provider& provider);
 
     void append_operand_field(collector&& c);
 
@@ -91,6 +96,9 @@ private:
     std::vector<token_info> hl_symbols_;
     bool lsp_symbols_extracted_;
     bool hl_symbols_extracted_;
+    std::span<const source_line_layout> source_line_layout_;
+    size_t source_line_layout_base_ = 0;
+    const range_provider* source_range_provider_ = nullptr;
 
     diagnostic_op_consumer_container statement_diagnostics;
     size_t statement_diagnostics_without_operands = 0;

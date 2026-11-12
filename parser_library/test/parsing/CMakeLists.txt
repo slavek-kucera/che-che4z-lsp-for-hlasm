@@ -19,5 +19,6 @@ target_sources(library_test PRIVATE
     parser_test.cpp
     special_test.cpp
     string_test.cpp
+    variable_line_geometry_test.cpp
 )
 

@@ -15,6 +15,8 @@
 #ifndef HLASMPLUGIN_PARSERLIBRARY_LEXING_STRING_WITH_NEWLINES_H
 #define HLASMPLUGIN_PARSERLIBRARY_LEXING_STRING_WITH_NEWLINES_H
 
+#include <cassert>
+#include <cstddef>
 #include <string>
 #include <string_view>
 
@@ -22,17 +24,27 @@ namespace hlasm_plugin::parser_library::lexing {
 
 struct u8string_with_newlines
 {
+    // An EOL marker is followed by the next line's zero-based source column.
+    static constexpr char8_t EOL = static_cast<char8_t>(0xff);
+
     std::string text;
 
     u8string_with_newlines() = default;
     explicit u8string_with_newlines(std::string t)
         : text(std::move(t))
     {}
+
+    void append_newline(size_t next_line_column)
+    {
+        assert(next_line_column <= 0xff);
+        text.push_back(static_cast<char>(EOL));
+        text.push_back(static_cast<char>(next_line_column));
+    }
 };
 
 struct u8string_view_with_newlines
 {
-    static constexpr char8_t EOL = (char8_t)-1;
+    static constexpr char8_t EOL = u8string_with_newlines::EOL;
 
     std::string_view text;
 

@@ -25,6 +25,7 @@
 #include "expressions/data_definition.h"
 #include "expressions/mach_expression.h"
 #include "operand.h"
+#include "source_line_layout.h"
 
 // the file contains structures representing operands in the operand field of statement
 
@@ -42,10 +43,15 @@ struct empty_operand final : operand
 struct model_operand final : operand
 {
     static constexpr operand_type type_id = operand_type::MODEL;
+    model_operand(concat_chain chain,
+        std::vector<source_line_layout> line_layout,
+        size_t line_layout_base_line,
+        const range& operand_range);
     model_operand(concat_chain chain, std::vector<size_t> line_limits, const range& operand_range);
 
     concat_chain chain;
-    std::vector<size_t> line_limits;
+    std::vector<source_line_layout> line_layout;
+    size_t line_layout_base_line;
 
     void apply(operand_visitor& visitor) const override;
 };

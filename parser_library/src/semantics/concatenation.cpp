@@ -29,8 +29,8 @@ struct concatenation_point_evaluator
 {
     std::string& result;
     const expressions::evaluation_context& eval_ctx;
-    size_t initial_line {};
-    std::span<const size_t> line_limits = {};
+    size_t line_layout_base_line {};
+    std::span<const source_line_layout> line_layout = {};
 
     std::vector<std::pair<std::pair<size_t, bool>, range>> ranges = {};
     bool was_var = false;
@@ -55,24 +55,29 @@ struct concatenation_point_evaluator
     void fill_continued_ranges(const char_str_conc& v) requires(collect_ranges)
     {
         auto p = std::string_view(v.value);
-        auto l = v.conc_range.start.line - initial_line;
-        const auto le = v.conc_range.end.line - initial_line;
+        auto l = v.conc_range.start.line - line_layout_base_line;
+        const auto le = v.conc_range.end.line - line_layout_base_line;
         auto c = v.conc_range.start.column;
         while (!p.empty() && l < le)
         {
-            const auto limit = line_limits[l];
+            assert(l < line_layout.size());
+            const auto limit = line_layout[l].end_column;
             auto fits = limit - c;
             p = utils::skip_chars_utf16(p, fits);
-            const range next_range(position(initial_line + l, c), position(initial_line + l, limit));
+            const range next_range(position(line_layout_base_line + l, c), position(line_layout_base_line + l, limit));
             ranges.emplace_back(std::pair(utf16_offset, false), next_range);
             utf16_offset += fits;
 
             ++l;
-            c = 15; // TODO: continuation
+            assert(l < line_layout.size());
+            c = line_layout[l].start_column;
         }
-        const range last_range(position(v.conc_range.end.line, c), v.conc_range.end);
-        ranges.emplace_back(std::pair(utf16_offset, false), last_range);
-        utf16_offset += v.conc_range.end.column - c;
+        const range last_range(position(line_layout_base_line + le, c), v.conc_range.end);
+        if (last_range.start != last_range.end)
+        {
+            ranges.emplace_back(std::pair(utf16_offset, false), last_range);
+            utf16_offset += v.conc_range.end.column - c;
+        }
     }
 
     void operator()(const var_sym_conc& v)
@@ -144,14 +149,14 @@ std::string concatenation_point::evaluate(concat_chain::const_iterator begin,
 }
 std::pair<std::string, std::vector<std::pair<std::pair<size_t, bool>, range>>>
 concatenation_point::evaluate_with_range_map(const concat_chain& chain,
-    const size_t initial_line,
-    std::span<const size_t> line_limits,
+    size_t line_layout_base_line,
+    std::span<const source_line_layout> line_layout,
     const expressions::evaluation_context& eval_ctx)
 {
     std::string ret;
-    concatenation_point_evaluator<true> evaluator { ret, eval_ctx, initial_line, line_limits };
+    concatenation_point_evaluator<true> evaluator { ret, eval_ctx, line_layout_base_line, line_layout };
     // the size estimate is not exact here
-    evaluator.ranges.reserve(chain.size() + line_limits.size());
+    evaluator.ranges.reserve(chain.size() + line_layout.size());
 
     for (const auto& [value] : chain)
         std::visit(evaluator, value);

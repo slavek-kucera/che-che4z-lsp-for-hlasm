@@ -114,8 +114,11 @@ static_assert((char8_t)-1 < numbers.size());
 [[nodiscard]] constexpr bool char_is_num(char8_t c) noexcept { return numbers[c]; }
 
 namespace {
-std::pair<char_substitution, size_t> append_utf8_with_newlines(
-    std::vector<char8_t>& t, std::vector<size_t>& nl, std::vector<size_t>& ll, std::string_view s)
+std::pair<char_substitution, size_t> append_utf8_with_newlines(std::vector<char8_t>& t,
+    std::vector<size_t>& nl,
+    std::vector<semantics::source_line_layout>& line_layout,
+    std::string_view s,
+    size_t line_start_column)
 {
     char_substitution subs {};
 
@@ -133,7 +136,11 @@ std::pair<char_substitution, size_t> append_utf8_with_newlines(
         else if (c == lexing::u8string_view_with_newlines::EOL)
         {
             nl.push_back(t.size());
-            ll.push_back(std::exchange(utf16_length, 0));
+            line_layout.push_back({ line_start_column, line_start_column + utf16_length });
+            utf16_length = 0;
+            s.remove_prefix(1);
+            assert(!s.empty() && "EOL marker must be followed by a continuation column");
+            line_start_column = static_cast<unsigned char>(s.front());
             s.remove_prefix(1);
             continue;
         }
@@ -165,6 +172,7 @@ std::pair<char_substitution, size_t> append_utf8_with_newlines(
         }
     }
 
+    line_layout.push_back({ line_start_column, line_start_column + utf16_length });
     return { subs, utf16_length };
 }
 } // namespace
@@ -173,20 +181,20 @@ void parser_holder::reset(position file_offset, size_t logical_column, bool proc
 {
     process_allowed = process;
 
+    assert(!line_layout.empty());
+
     input.push_back(EOF_SYMBOL);
     newlines.push_back((size_t)-1);
     input_state.next = input.data();
     input_state.nl = newlines.data();
     input_state.line = file_offset.line;
+    line_layout_base_line = file_offset.line;
     input_state.char_position_in_line = logical_column;
-    input_state.char_position_in_line_utf16 = file_offset.column;
+    input_state.char_position_in_line_utf16 = line_layout.front().start_column;
     input_state.last = &input.back();
 
-    for (auto bump_line = file_offset.column; auto& ll : line_limits)
-    {
-        ll += bump_line;
-        bump_line = cont;
-    }
+    assert(line_layout.size() == newlines.size());
+    collector.set_source_line_geometry(line_layout, line_layout_base_line, range_prov);
 }
 
 char_substitution parser_holder::reset(
@@ -194,8 +202,8 @@ char_substitution parser_holder::reset(
 {
     input.clear();
     newlines.clear();
-    line_limits.clear();
-    auto [subs, _] = append_utf8_with_newlines(input, newlines, line_limits, str.text);
+    line_layout.clear();
+    auto [subs, _] = append_utf8_with_newlines(input, newlines, line_layout, str.text, file_offset.column);
 
     reset(file_offset, logical_column, process);
 
@@ -212,23 +220,27 @@ char_substitution parser_holder::reset(
 
     input.clear();
     newlines.clear();
-    line_limits.clear();
+    line_layout.clear();
 
     for (size_t i = 0; i < l.segments.size(); ++i)
     {
         const auto& s = l.segments[i];
 
-        auto [subs_update, utf16_rem] = append_utf8_with_newlines(
-            input, newlines, line_limits, std::string_view(s.code_begin().base(), s.code_end().base()));
+        const auto line_start_column = (i == 0 ? file_offset.column : 0) + lexing::logical_distance(s.begin, s.code);
+        auto [subs_update, _] = append_utf8_with_newlines(input,
+            newlines,
+            line_layout,
+            std::string_view(s.code_begin().base(), s.code_end().base()),
+            line_start_column);
 
         subs |= subs_update;
 
         if (i + 1 < l.segments.size())
-        {
             newlines.push_back(input.size());
-            line_limits.push_back(utf16_rem);
-        }
     }
+
+    if (line_layout.empty())
+        line_layout.push_back({ file_offset.column, file_offset.column });
 
     reset(file_offset, logical_column, process);
 
@@ -239,6 +251,7 @@ namespace {
 struct parser_position
 {
     position pos;
+    size_t input_line_index = 0;
 
     auto operator<=>(const parser_position&) const noexcept = default;
 };
@@ -800,12 +813,14 @@ constexpr void parser2::adjust_lines() noexcept
     if (before_nl())
         return;
 
-    input.char_position_in_line = holder->cont;
-    input.char_position_in_line_utf16 = holder->cont;
     do
     {
         ++input.line;
         ++input.nl;
+        const auto line_index = static_cast<size_t>(input.nl - holder->newlines.data());
+        assert(line_index < holder->line_layout.size());
+        input.char_position_in_line = holder->line_layout[line_index].start_column;
+        input.char_position_in_line_utf16 = holder->line_layout[line_index].start_column;
     } while (!before_nl());
     return;
 }
@@ -885,7 +900,10 @@ void parser2::consume_into(std::string& s, hl_scopes scope)
 
 [[nodiscard]] parser_position parser2::cur_pos() const noexcept
 {
-    return { position(input.line, input.char_position_in_line_utf16) };
+    return {
+        position(input.line, input.char_position_in_line_utf16),
+        static_cast<size_t>(input.nl - holder->newlines.data()),
+    };
 }
 
 [[nodiscard]] parser_position parser2::cur_pos_adjusted() noexcept
@@ -947,8 +965,8 @@ void parser2::add_hl_symbol(const range& r, hl_scopes s)
     auto remaining = r;
     while (remaining.start.line < remaining.end.line)
     {
-        const auto line_range = semantics::range_provider::take_line_range(
-            remaining, lexing::default_ictl.end, holder->cont);
+        const auto line_range =
+            holder->range_prov.take_line_range(remaining, holder->line_layout, holder->line_layout_base_line);
         holder->collector.add_hl_symbol(token_info(line_range, s));
     }
 
@@ -960,7 +978,13 @@ range parser2::add_hl_symbol(const parser_position& start, hl_scopes s) { return
 range parser2::add_hl_symbol(const parser_position& start, const parser_position& end, hl_scopes s)
 {
     const auto r = remap_range(start, end);
-    add_hl_symbol(r, s);
+    auto parsed_remaining = range(start.pos, end.pos);
+    auto line_index = start.input_line_index;
+    bool final_fragment_consumed = false;
+    range fragment;
+    while (holder->range_prov.take_highlight_fragment(
+        parsed_remaining, holder->line_layout, line_index, final_fragment_consumed, fragment))
+        holder->collector.add_hl_symbol(token_info(fragment, s));
     return r;
 }
 
@@ -3140,16 +3164,19 @@ parser_holder::op_data parser2::lab_instr_rest()
         .op_logical_column = input.char_position_in_line,
     };
 
-    result.op_text->text.reserve(utils::to_unsigned((input.last - input.next) + (&holder->newlines.back() - input.nl)));
+    result.op_text->text.reserve(
+        utils::to_unsigned((input.last - input.next) + 2 * (&holder->newlines.back() - input.nl)));
     while (!eof())
     {
         while (!before_nl())
         {
-            result.op_text->text.push_back(static_cast<char>(lexing::u8string_view_with_newlines::EOL));
+            const auto line_index = static_cast<size_t>(input.nl - holder->newlines.data());
+            result.op_text->append_newline(holder->line_layout[line_index + 1].start_column);
             ++input.line;
             ++input.nl;
-            input.char_position_in_line = holder->cont;
-            input.char_position_in_line_utf16 = holder->cont;
+            const auto next_line_index = static_cast<size_t>(input.nl - holder->newlines.data());
+            input.char_position_in_line = holder->line_layout[next_line_index].start_column;
+            input.char_position_in_line_utf16 = holder->line_layout[next_line_index].start_column;
         }
 
         const auto ch = *input.next;
@@ -3166,11 +3193,13 @@ parser_holder::op_data parser2::lab_instr_rest()
 
     while (*input.nl != (size_t)-1)
     {
-        result.op_text->text.push_back(static_cast<char>(lexing::u8string_view_with_newlines::EOL));
+        const auto line_index = static_cast<size_t>(input.nl - holder->newlines.data());
+        result.op_text->append_newline(holder->line_layout[line_index + 1].start_column);
         ++input.line;
         ++input.nl;
-        input.char_position_in_line = holder->cont;
-        input.char_position_in_line_utf16 = holder->cont;
+        const auto next_line_index = static_cast<size_t>(input.nl - holder->newlines.data());
+        input.char_position_in_line = holder->line_layout[next_line_index].start_column;
+        input.char_position_in_line_utf16 = holder->line_layout[next_line_index].start_column;
     }
 
     result.op_range = range_from(op_start);
@@ -4057,7 +4086,7 @@ end:;
     semantics::concatenation_point::clear_concat_chain(cc);
     resolve_concat_chain(cc);
     result.operands.emplace_back(std::make_unique<semantics::model_operand>(
-        std::move(cc), holder->line_limits, remap_range(start, operand_end)));
+        std::move(cc), std::move(holder->line_layout), holder->line_layout_base_line, remap_range(start, operand_end)));
     return result;
 }
 

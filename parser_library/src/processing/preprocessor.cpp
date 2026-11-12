@@ -25,15 +25,13 @@
 namespace hlasm_plugin::parser_library::processing {
 
 namespace {
-void add_line_local_highlight(semantics::source_info_processor& src_proc,
-    range r,
-    hl_scopes scope,
-    size_t continue_column)
+void add_line_local_highlight(
+    semantics::source_info_processor& src_proc, range r, hl_scopes scope, size_t continue_column)
 {
     while (r.start.line < r.end.line)
     {
-        const auto line_range = semantics::range_provider::take_line_range(
-            r, lexing::default_ictl.end, continue_column);
+        const auto line_range =
+            semantics::range_provider::take_line_range(r, lexing::default_ictl.end, continue_column);
         src_proc.add_hl_symbol(token_info(line_range, scope));
     }
 
