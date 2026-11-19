@@ -141,6 +141,30 @@ private:
     }
 };
 
+TEST_F(fade_fixture_base, inactive_ranges_end_at_source_line_end)
+{
+    std::string source = R"(
+         CSECT
+         AGO .SHORT
+         ANOP
+.SHORT   AGO .LONG
+         ANOP
+.LONG    ANOP
+         END
+)";
+    const auto long_line_start = source.find("         ANOP\n", source.find(".SHORT   AGO .LONG"));
+    ASSERT_NE(long_line_start, std::string::npos);
+    source.insert(long_line_start + sizeof("         ANOP") - 1, 87, ' ');
+
+    open_src_files_and_collect_fms({ { src1_loc, std::move(source) } });
+
+    EXPECT_TRUE(matches_fade_messages(fms,
+        {
+            fade_message::inactive_statement("fade:/src1.hlasm", range(position(3, 0), position(3, 13))),
+            fade_message::inactive_statement("fade:/src1.hlasm", range(position(5, 0), position(5, 100))),
+        }));
+}
+
 class opencode_general_fixture : public fade_fixture_base
 {};
 
@@ -154,7 +178,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
         test_params {
             { "1" },
             {
-                fade_message::inactive_statement("fade:/src1.hlasm", range(position(3, 0), position(5, 80))),
+                fade_message::inactive_statement("fade:/src1.hlasm", range(position(3, 0), position(5, 40))),
             },
         }));
 
@@ -194,13 +218,13 @@ INSTANTIATE_TEST_SUITE_P(fade,
         test_params {
             { "         MAC 1" },
             {
-                fade_message::inactive_statement("fade:/src1.hlasm", range(position(5, 0), position(5, 80))),
+                fade_message::inactive_statement("fade:/src1.hlasm", range(position(5, 0), position(5, 13))),
             },
         },
         test_params {
             { "*        MAC 1" },
             {
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(3, 0), position(3, 80))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(3, 0), position(3, 16))),
             },
         }));
 } // namespace
@@ -258,9 +282,9 @@ INSTANTIATE_TEST_SUITE_P(fade,
     ::testing::Values(test_params {
         {},
         {
-            fade_message::inactive_statement("fade:/src1.hlasm", range(position(3, 0), position(3, 80))),
-            fade_message::inactive_statement("fade:/src1.hlasm", range(position(5, 0), position(5, 80))),
-            fade_message::inactive_statement("fade:/src1.hlasm", range(position(7, 0), position(7, 80))),
+            fade_message::inactive_statement("fade:/src1.hlasm", range(position(3, 0), position(3, 14))),
+            fade_message::inactive_statement("fade:/src1.hlasm", range(position(5, 0), position(5, 0))),
+            fade_message::inactive_statement("fade:/src1.hlasm", range(position(7, 0), position(7, 13))),
         },
     }));
 } // namespace
@@ -302,14 +326,14 @@ INSTANTIATE_TEST_SUITE_P(fade,
         test_params {
             { "         MAC 1" },
             {
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(5, 0), position(5, 80))),
-                fade_message::inactive_statement("fade:/src1.hlasm", range(position(9, 0), position(9, 80))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(5, 0), position(5, 18))),
+                fade_message::inactive_statement("fade:/src1.hlasm", range(position(9, 0), position(9, 18))),
             },
         },
         test_params {
             { "*        MAC 1" },
             {
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(3, 0), position(3, 80))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(3, 0), position(3, 16))),
             },
         }));
 } // namespace
@@ -355,7 +379,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
         INNER)",
             },
             {
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(10, 0), position(10, 80))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(10, 0), position(10, 14))),
             },
         },
         test_params {
@@ -365,7 +389,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
         INNER)",
             },
             {
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(2, 0), position(2, 80))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(2, 0), position(2, 13))),
             },
         },
         test_params {
@@ -375,8 +399,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
 *       INNER)",
             },
             {
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(4, 0), position(4, 80))),
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(10, 0), position(10, 80))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(4, 0), position(4, 14))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(10, 0), position(10, 14))),
             },
         },
         test_params {
@@ -386,8 +410,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
 *       INNER)",
             },
             {
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(2, 0), position(2, 80))),
-                fade_message::unused_macro("fade:/src1.hlasm", range(position(10, 0), position(10, 80))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(2, 0), position(2, 13))),
+                fade_message::unused_macro("fade:/src1.hlasm", range(position(10, 0), position(10, 14))),
             },
         }));
 } // namespace
@@ -434,7 +458,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
         test_params {
             { "         MAC 1" },
             {
-                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 80))),
+                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 13))),
             },
         },
         test_params {
@@ -489,7 +513,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC 1",
             },
             {
-                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 80))),
+                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 13))),
             },
         },
         test_params {
@@ -498,7 +522,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC 0",
             },
             {
-                fade_message::unused_macro("fade:/libs/mac", range(position(7, 0), position(7, 80))),
+                fade_message::unused_macro("fade:/libs/mac", range(position(7, 0), position(7, 13))),
             },
         },
         test_params {
@@ -507,8 +531,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC 1",
             },
             {
-                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 80))),
-                fade_message::unused_macro("fade:/libs/mac", range(position(7, 0), position(7, 80))),
+                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 13))),
+                fade_message::unused_macro("fade:/libs/mac", range(position(7, 0), position(7, 13))),
             },
         },
         test_params {
@@ -574,8 +598,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "*        MAC3 0",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(20, 0), position(20, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(20, 0), position(20, 17))),
             },
         },
         test_params {
@@ -584,9 +608,9 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "*        MAC3 1",
             },
             {
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(3, 0), position(3, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(20, 0), position(20, 80))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(3, 0), position(3, 13))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(20, 0), position(20, 17))),
             },
         },
         test_params {
@@ -595,8 +619,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 0",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 18))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
             },
         },
         test_params {
@@ -605,9 +629,9 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 1",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(22, 0), position(22, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 18))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(22, 0), position(22, 13))),
             },
         },
         test_params {
@@ -616,7 +640,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 0",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
             },
         },
         test_params {
@@ -625,8 +649,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 0",
             },
             {
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(3, 0), position(3, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(3, 0), position(3, 13))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
             },
         },
         test_params {
@@ -635,8 +659,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 1",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(22, 0), position(22, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(22, 0), position(22, 13))),
             },
         },
         test_params {
@@ -645,9 +669,9 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 1",
             },
             {
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(3, 0), position(3, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(22, 0), position(22, 80))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(3, 0), position(3, 13))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(22, 0), position(22, 13))),
             },
         },
         test_params {
@@ -656,8 +680,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 0",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 18))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
             },
         },
         test_params {
@@ -666,8 +690,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 0",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 18))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
             },
         },
         test_params {
@@ -676,8 +700,8 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 1",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 18))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
             },
         },
         test_params {
@@ -686,9 +710,9 @@ INSTANTIATE_TEST_SUITE_P(fade,
                 "         MAC3 1",
             },
             {
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 80))),
-                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 80))),
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(22, 0), position(22, 80))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(1, 0), position(1, 18))),
+                fade_message::unused_macro("fade:/libs/CPYBOOK", range(position(10, 0), position(10, 23))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(22, 0), position(22, 13))),
             },
         }));
 } // namespace
@@ -760,7 +784,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
         },
         test_params {
             { "1", "1" },
-            { fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(2, 0), position(2, 80))) },
+            { fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(2, 0), position(2, 14))) },
         }));
 } // namespace
 
@@ -801,22 +825,22 @@ INSTANTIATE_TEST_SUITE_P(fade,
         test_params {
             { "         MAC 0,1" },
             {
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(2, 0), position(2, 80))),
-                fade_message::inactive_statement("fade:/libs/mac", range(position(4, 0), position(4, 80))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(2, 0), position(2, 14))),
+                fade_message::inactive_statement("fade:/libs/mac", range(position(4, 0), position(4, 13))),
             },
         },
         test_params {
             { "         MAC 1,0" },
             {
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(1, 0), position(2, 80))),
-                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 80))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(1, 0), position(2, 14))),
+                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 21))),
             },
         },
         test_params {
             { "         MAC 1,1" },
             {
-                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(1, 0), position(2, 80))),
-                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 80))),
+                fade_message::inactive_statement("fade:/libs/CPYBOOK", range(position(1, 0), position(2, 14))),
+                fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 21))),
             },
         },
         test_params {
@@ -945,15 +969,15 @@ INSTANTIATE_TEST_SUITE_P(fade,
         test_params {
             { "0" },
             {
-                fade_message::inactive_statement("fade:/src1.hlasm", range(position(4, 0), position(4, 80))),
-                fade_message::inactive_statement("fade:/src1.hlasm", range(position(6, 0), position(6, 80))),
+                fade_message::inactive_statement("fade:/src1.hlasm", range(position(4, 0), position(4, 13))),
+                fade_message::inactive_statement("fade:/src1.hlasm", range(position(6, 0), position(6, 0))),
             },
         },
         test_params {
             { "1" },
             {
-                fade_message::inactive_statement("fade:/src1.hlasm", range(position(4, 0), position(4, 80))),
-                fade_message::inactive_statement("fade:/libs/mac", range(position(4, 0), position(5, 80))),
+                fade_message::inactive_statement("fade:/src1.hlasm", range(position(4, 0), position(4, 13))),
+                fade_message::inactive_statement("fade:/libs/mac", range(position(4, 0), position(5, 24))),
             },
         }));
 } // namespace
@@ -1000,7 +1024,7 @@ INSTANTIATE_TEST_SUITE_P(fade,
     ::testing::Values(test_params {
         {},
         {
-            fade_message::inactive_statement("fade:/src1.hlasm", range(position(17, 0), position(17, 80))),
+            fade_message::inactive_statement("fade:/src1.hlasm", range(position(17, 0), position(17, 0))),
         },
     }));
 } // namespace
@@ -1203,41 +1227,41 @@ TEST(fade, cpybook_as_pgm)
 
     EXPECT_TRUE(matches_fade_messages(fh.fade_messages(),
         std::vector<fade_message>({
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(8, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(15, 0), position(15, 80))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 13))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(8, 0))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(15, 0), position(15, 0))),
         })));
 
     // Toggle open and close of a file a few times
     fh.did_close_file(srcA_loc);
     EXPECT_TRUE(matches_fade_messages(fh.fade_messages(),
         std::vector<fade_message>({
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(11, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(15, 0), position(15, 80))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 13))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(11, 19))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(15, 0), position(15, 0))),
         })));
 
     fh.did_open_file(srcA_loc);
     EXPECT_TRUE(matches_fade_messages(fh.fade_messages(),
         std::vector<fade_message>({
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(8, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(15, 0), position(15, 80))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 13))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(8, 0))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(15, 0), position(15, 0))),
         })));
 
     fh.did_close_file(srcA_loc);
     EXPECT_TRUE(matches_fade_messages(fh.fade_messages(),
         std::vector<fade_message>({
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(11, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(15, 0), position(15, 80))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 13))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(11, 19))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(15, 0), position(15, 0))),
         })));
 
     fh.did_close_file(srcB_loc);
     EXPECT_TRUE(matches_fade_messages(fh.fade_messages(),
         std::vector<fade_message>({
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 80))),
-            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(15, 80))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(3, 0), position(3, 13))),
+            fade_message::inactive_statement("fade:/C.hlasm", range(position(8, 0), position(15, 0))),
         })));
 
     fh.did_close_file(srcC_loc);

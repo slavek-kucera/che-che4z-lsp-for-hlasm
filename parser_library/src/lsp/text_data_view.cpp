@@ -33,6 +33,17 @@ std::string_view text_data_view::get_line(size_t line) const
     return std::string_view(text).substr(line_indices[line], line_len);
 }
 
+size_t text_data_view::get_line_length(size_t line) const
+{
+    auto line_text = get_line(line);
+    if (line_text.ends_with("\r\n"))
+        line_text.remove_suffix(2);
+    else if (!line_text.empty() && (line_text.back() == '\r' || line_text.back() == '\n'))
+        line_text.remove_suffix(1);
+
+    return utils::length_utf16_no_validation(line_text);
+}
+
 std::string_view text_data_view::get_line_beginning_at(position pos) const
 {
     if (pos.line >= line_indices.size())

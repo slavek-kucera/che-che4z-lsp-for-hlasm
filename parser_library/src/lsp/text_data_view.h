@@ -35,6 +35,9 @@ public:
     // If the line does not exist, returns empty string view
     std::string_view get_line(size_t line) const;
 
+    // Returns the line length in UTF-16 code units, excluding its line terminator.
+    size_t get_line_length(size_t line) const;
+
     // Returns a string_view beginning at specified line and ending at specified column
     std::string_view get_line_beginning_at(position pos) const;
 
