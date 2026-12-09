@@ -32,6 +32,7 @@
 #include "lsp/folding.h"
 #include "lsp/item_convertors.h"
 #include "lsp/lsp_context.h"
+#include "lsp/text_data_view.h"
 #include "macro_cache.h"
 #include "output_handler.h"
 #include "parse_lib_provider.h"
@@ -373,12 +374,20 @@ struct mac_cpybook_definition_details
 using mac_cpy_definitions_map = std::map<size_t, mac_cpybook_definition_details, std::greater<size_t>>;
 using rl_mac_cpy_map = std::unordered_map<resource_location, mac_cpy_definitions_map>;
 
+struct merged_hit_count_entry
+{
+    processing::hit_count_entry hit_count;
+    const lsp::text_data_view* text = nullptr;
+};
+using merged_hit_count_map = std::unordered_map<resource_location, merged_hit_count_entry>;
+
 void generate_merged_fade_messages(const resource_location& rl,
-    const processing::hit_count_entry& hc_entry,
+    const merged_hit_count_entry& merged_entry,
     const rl_mac_cpy_map& active_rl_mac_cpy_map,
     std::vector<fade_message>& fms)
 {
-    if (!hc_entry.has_sections)
+    const auto& hc_entry = merged_entry.hit_count;
+    if (!hc_entry.has_sections || !merged_entry.text)
         return;
 
     const mac_cpy_definitions_map* active_mac_cpy_defs_map = nullptr;
@@ -422,10 +431,11 @@ void generate_merged_fade_messages(const resource_location& rl,
     while (faded_line_it != line_details_it_e)
     {
         auto active_line = std::find_if_not(std::next(faded_line_it), line_details_it_e, faded_line_predicate);
+        const auto end_line = utils::to_unsigned(std::ranges::distance(line_details_it_b, std::prev(active_line)));
         fms.emplace_back(fade_message::inactive_statement(rl.get_uri(),
             range {
                 position(utils::to_unsigned(std::ranges::distance(line_details_it_b, faded_line_it)), 0),
-                position(utils::to_unsigned(std::ranges::distance(line_details_it_b, std::prev(active_line))), 80),
+                position(end_line, merged_entry.text->get_line_length(end_line)),
             }));
 
         faded_line_it = std::find_if(active_line, line_details_it_e, faded_line_predicate);
@@ -433,24 +443,28 @@ void generate_merged_fade_messages(const resource_location& rl,
 }
 
 void filter_and_emplace_hc_map(
-    processing::hit_count_map& to, const processing::hit_count_map& from, const resource_location& rl)
+    merged_hit_count_map& to,
+    const processing::hit_count_map& from,
+    const lsp::text_data_view* text,
+    const resource_location& rl)
 {
-    auto from_it = from.find(rl);
+    const auto from_it = from.find(rl);
     if (from_it == from.end())
         return;
 
     const auto& from_hc_entry = from_it->second;
-    if (auto [to_hc_it, new_element] = to.try_emplace(rl, from_hc_entry); !new_element)
-        to_hc_it->second.merge(from_hc_entry);
+    if (auto [to_hc_it, new_element] = to.try_emplace(rl, from_hc_entry, text); !new_element)
+    {
+        to_hc_it->second.hit_count.merge(from_hc_entry);
+        if (!to_hc_it->second.text)
+            to_hc_it->second.text = text;
+    }
 }
 
 void filter_and_emplace_mac_cpy_definitions(
-    rl_mac_cpy_map& active_rl_mac_cpy_map, const lsp::lsp_context* lsp_ctx, const resource_location& rl)
+    rl_mac_cpy_map& active_rl_mac_cpy_map, const lsp::lsp_context& lsp_ctx, const resource_location& rl)
 {
-    if (!lsp_ctx)
-        return;
-
-    for (const auto& [_, mac_info_ptr] : lsp_ctx->macros())
+    for (const auto& [_, mac_info_ptr] : lsp_ctx.macros())
     {
         if (!mac_info_ptr || !mac_info_ptr->macro_definition)
             continue;
@@ -488,22 +502,33 @@ void filter_and_emplace_mac_cpy_definitions(
     }
 }
 
-void fade_unused_mac_names(const processing::hit_count_map& hc_map,
+void fade_unused_mac_names(const merged_hit_count_map& hc_map,
     const rl_mac_cpy_map& active_rl_mac_cpy_map,
+    const std::unordered_map<std::string_view, const resource_location*>& opened_files_uris,
     std::vector<fade_message>& fms)
 {
     for (const auto& [active_rl, active_mac_cpy_defs] : active_rl_mac_cpy_map)
     {
-        auto hc_map_it = hc_map.find(active_rl);
-        if (hc_map_it == hc_map.end() || !hc_map_it->second.has_sections)
+        const auto hc_map_it = hc_map.find(active_rl);
+        if (hc_map_it == hc_map.end() || !hc_map_it->second.hit_count.has_sections)
+            continue;
+        const auto opened_file_it = opened_files_uris.find(active_rl.get_uri());
+        if (opened_file_it == opened_files_uris.end())
+            continue;
+        const auto* text = hc_map_it->second.text;
+        if (!text)
             continue;
 
         for (const auto& [mac_cpy_def_start_line, mac_cpy_def_details] : active_mac_cpy_defs)
         {
-            if (!mac_cpy_def_details.cpy_book && !hc_map_it->second.contains_prototype(mac_cpy_def_start_line))
+            if (!mac_cpy_def_details.cpy_book
+                && !hc_map_it->second.hit_count.contains_prototype(mac_cpy_def_start_line))
+            {
                 fms.emplace_back(fade_message::unused_macro(active_rl.get_uri(),
                     range(position(mac_cpy_def_details.prototype_line, 0),
-                        position(mac_cpy_def_details.prototype_line, 80))));
+                        position(mac_cpy_def_details.prototype_line,
+                            text->get_line_length(mac_cpy_def_details.prototype_line)))));
+            }
         }
     }
 }
@@ -511,7 +536,7 @@ void fade_unused_mac_names(const processing::hit_count_map& hc_map,
 
 void workspace::retrieve_fade_messages(std::vector<fade_message>& fms) const
 {
-    processing::hit_count_map hc_map;
+    merged_hit_count_map hc_map;
     rl_mac_cpy_map active_rl_mac_cpy_map;
 
     std::unordered_map<std::string_view, const resource_location*> opened_files_uris;
@@ -522,6 +547,10 @@ void workspace::retrieve_fade_messages(std::vector<fade_message>& fms) const
 
     for (const auto& [_, proc_file_component] : m_processor_files)
     {
+        const auto* lsp_ctx = proc_file_component.m_last_results->lsp_context.get();
+        if (!lsp_ctx)
+            continue;
+
         if (const auto& pfm = proc_file_component.m_last_results->fade_messages)
             std::ranges::copy_if(*pfm, std::back_inserter(fms), [&opened_files_uris](const auto& fmsg) {
                 return opened_files_uris.contains(fmsg.uri);
@@ -532,15 +561,20 @@ void workspace::retrieve_fade_messages(std::vector<fade_message>& fms) const
 
         for (const auto& [__, opened_file_rl] : opened_files_uris)
         {
-            filter_and_emplace_hc_map(hc_map, proc_file_component.m_last_results->hc_macro_map, *opened_file_rl);
+            const auto* file_info = lsp_ctx->get_file_info(*opened_file_rl);
+            const auto* text = file_info ? &file_info->data : nullptr;
+
+            filter_and_emplace_hc_map(
+                hc_map, proc_file_component.m_last_results->hc_macro_map, text, *opened_file_rl);
             if (take_also_opencode_hc)
-                filter_and_emplace_hc_map(hc_map, proc_file_component.m_last_results->hc_opencode_map, *opened_file_rl);
-            filter_and_emplace_mac_cpy_definitions(
-                active_rl_mac_cpy_map, proc_file_component.m_last_results->lsp_context.get(), *opened_file_rl);
+                filter_and_emplace_hc_map(
+                    hc_map, proc_file_component.m_last_results->hc_opencode_map, text, *opened_file_rl);
+
+            filter_and_emplace_mac_cpy_definitions(active_rl_mac_cpy_map, *lsp_ctx, *opened_file_rl);
         }
     }
 
-    fade_unused_mac_names(hc_map, active_rl_mac_cpy_map, fms);
+    fade_unused_mac_names(hc_map, active_rl_mac_cpy_map, opened_files_uris, fms);
 
     std::ranges::for_each(hc_map, [&active_rl_mac_cpy_map, &fms](const auto& e) {
         generate_merged_fade_messages(e.first, e.second, active_rl_mac_cpy_map, fms);

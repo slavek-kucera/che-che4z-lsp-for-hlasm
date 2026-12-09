@@ -165,6 +165,135 @@ TEST_F(fade_fixture_base, inactive_ranges_end_at_source_line_end)
         }));
 }
 
+TEST_F(fade_fixture_base, newly_opened_copybook_can_lack_text_for_retained_macro_hit_counts)
+{
+    const std::string cpybook = R"(
+         AIF (&P2 EQ 1).SKIP2
+LABEL    L 1,1)";
+
+    const std::string mac = R"(         MACRO
+         MAC  &P1,&P2
+         AIF (&P1 EQ 1).SKIP
+         COPY CPYBOOK
+.SKIP    ANOP
+.SKIP2   ANOP
+         MEND)";
+
+    const std::string source = R"(
+         CSECT
+         MAC 0,1
+         END
+)";
+
+    ws_cfg.parse_configuration_file().run();
+
+    file_manager.did_open_file(mac_loc, 1, mac);
+    run_if_valid(ws.did_open_file(mac_loc));
+    file_manager.did_open_file(cpybook_loc, 1, cpybook);
+    run_if_valid(ws.did_open_file(cpybook_loc));
+    file_manager.did_open_file(src1_loc, 1, source);
+    run_if_valid(ws.did_open_file(src1_loc));
+    parse_all_files(ws);
+
+    fms.clear();
+    ws.retrieve_fade_messages(fms);
+
+    run_if_valid(ws.did_close_file(cpybook_loc));
+    run_if_valid(ws.did_close_file(src1_loc));
+
+    // Reopen CPYBOOK and a new caller, but retrieve before either is parsed.
+    file_manager.did_open_file(cpybook_loc, 2, cpybook);
+    run_if_valid(ws.did_open_file(cpybook_loc));
+    file_manager.did_open_file(src2_loc, 1, source);
+    run_if_valid(ws.did_open_file(src2_loc));
+
+    fms.clear();
+    ws.retrieve_fade_messages(fms);
+
+    EXPECT_TRUE(matches_fade_messages(fms,
+        { fade_message::unused_macro("fade:/libs/mac", range(position(1, 0), position(1, 21))) }));
+
+    parse_all_files(ws);
+
+    fms.clear();
+    ws.retrieve_fade_messages(fms);
+
+    EXPECT_TRUE(matches_fade_messages(fms,
+        {
+            fade_message::inactive_statement("fade:/libs/mac", range(position(4, 0), position(4, 13))),
+            fade_message::inactive_statement(
+                "fade:/libs/CPYBOOK", range(position(2, 0), position(2, 14))),
+        }));
+}
+
+TEST_F(fade_fixture_base, copybook_text_alone_unblocks_retained_zero_count_fades)
+{
+    const std::string cpybook = R"(
+         CSECT
+         AGO .SKIP
+         ANOP
+.SKIP    ANOP)";
+
+    const std::string mac = R"(         MACRO
+         MAC  &P1
+         AIF (&P1 EQ 1).EXIT
+         COPY CPYBOOK
+.EXIT    MEXIT
+         MEND)";
+
+    const std::string source1 = R"(
+         CSECT
+         MAC 0
+         END
+)";
+    const std::string source2 = R"(
+         CSECT
+         MAC 1
+         END
+)";
+
+    ws_cfg.parse_configuration_file().run();
+
+    file_manager.did_open_file(mac_loc, 1, mac);
+    run_if_valid(ws.did_open_file(mac_loc));
+    file_manager.did_open_file(cpybook_loc, 1, cpybook);
+    run_if_valid(ws.did_open_file(cpybook_loc));
+    file_manager.did_open_file(src1_loc, 1, source1);
+    run_if_valid(ws.did_open_file(src1_loc));
+    parse_all_files(ws);
+
+    run_if_valid(ws.did_close_file(cpybook_loc));
+    run_if_valid(ws.did_close_file(src1_loc));
+
+    file_manager.did_open_file(src2_loc, 1, source2);
+    run_if_valid(ws.did_open_file(src2_loc));
+    parse_all_files(ws);
+
+    file_manager.did_open_file(cpybook_loc, 1, cpybook);
+    run_if_valid(ws.did_open_file(cpybook_loc));
+
+    fms.clear();
+    ws.retrieve_fade_messages(fms);
+
+    // The cached context knows CPYBOOK, but src2 exits before COPY, so it has no hit-count
+    // entry that could supply CPYBOOK text to the retained macro hit-count entry.
+    EXPECT_TRUE(matches_fade_messages(fms,
+        { fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 21))) }));
+
+    parse_all_files(ws);
+
+    fms.clear();
+    ws.retrieve_fade_messages(fms);
+
+    // Parsing CPYBOOK adds matching zero-count rows and text; only then can its retained fade range be emitted.
+    EXPECT_TRUE(matches_fade_messages(fms,
+        {
+            fade_message::inactive_statement("fade:/libs/mac", range(position(3, 0), position(3, 21))),
+            fade_message::inactive_statement(
+                "fade:/libs/CPYBOOK", range(position(1, 0), position(4, 13))),
+        }));
+}
+
 class opencode_general_fixture : public fade_fixture_base
 {};
 

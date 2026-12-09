@@ -158,11 +158,11 @@ This survey groups fixed HLASM source geometry and related record-format assumpt
 
 ### 16. LSP ranges and previews retain fixed width limits
 
-**Summary:** Workspace fade and unused-macro ranges end at column 80, branch navigation clamps at 80, semantic-token encoding caps cross-column lengths at 72, and macro previews truncate source lines at 72.
+**Summary:** Workspace inactive-statement and unused-macro ranges now end at the actual source line length in UTF-16 columns. Branch navigation clamps at 80, semantic-token encoding caps cross-column lengths at 72, and macro previews truncate source lines at 72.
 
 **Affected code:**
 
-- Workspace ranges in [`workspace.cpp`](parser_library/src/workspaces/workspace.cpp#L428) and [`workspace.cpp`](parser_library/src/workspaces/workspace.cpp#L506)
+- Workspace fade ranges in [`workspace.cpp`](parser_library/src/workspaces/workspace.cpp#L438) and [`workspace.cpp`](parser_library/src/workspaces/workspace.cpp#L519)
 - Branch position cap in [`lsp_analyzer.cpp`](parser_library/src/processing/statement_analyzers/lsp_analyzer.cpp#L671)
 - Semantic-token length cap in [`feature_language_features.cpp`](language_server/src/lsp/feature_language_features.cpp#L446)
 - Macro preview truncation in [`item_convertors.cpp`](parser_library/src/lsp/item_convertors.cpp#L225)
